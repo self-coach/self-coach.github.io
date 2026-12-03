@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<style>
+.po-fig{animation:po-hop .7s cubic-bezier(.35,0,.6,1) infinite}
+@keyframes po-hop{0%,100%{transform:translateY(0)}45%{transform:translateY(-13px)}}
+.po-tick{animation:po-tick .7s ease-out infinite;opacity:0}
+@keyframes po-tick{0%{opacity:.8;transform:scaleX(1)}30%{opacity:0;transform:scaleX(1.5)}100%{opacity:0}}
+</style>
+<line x1="18" y1="84" x2="78" y2="84" stroke-width="4" opacity=".45"/>
+<g class="po-fig">
+  <circle cx="48" cy="26" r="6.5"/>
+  <line x1="48" y1="33" x2="48" y2="52"/>
+  <line x1="48" y1="38" x2="36" y2="46"/>
+  <line x1="48" y1="38" x2="60" y2="46"/>
+  <line x1="48" y1="52" x2="44" y2="70"/>
+  <line x1="48" y1="52" x2="52" y2="70"/>
+  <path d="M40 74q4 4 8 0q4 4 8 0" stroke-width="3"/>
+</g>
+<path class="po-tick" d="M36 82q12 6 24 0" stroke-width="2.5"/>
+</svg>

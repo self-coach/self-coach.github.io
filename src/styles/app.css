@@ -1,0 +1,127 @@
+/* Self Coach — Apple HIG-inspired, dark-first, theme-tinted per routine */
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #0a0a0c;
+  --surface: #161619;
+  --surface2: #1e1e22;
+  --accent: #ffc020;
+  --accent-dim: #c08000;
+  --danger: #c02020;
+  --hint: #4080a0;
+  --text: #f5f5f7;
+  --text-dim: #9a9aa0;
+  --radius: 18px;
+  --sep: rgba(255,255,255,0.08);
+  color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', Inter, 'Segoe UI', Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.45;
+}
+
+.app { max-width: 560px; margin: 0 auto; padding: 0 20px calc(28px + env(safe-area-inset-bottom)); min-height: 100dvh; }
+
+/* Typography — Apple scale */
+.large-title { font-size: 34px; font-weight: 700; letter-spacing: 0.37px; margin: 24px 0 4px; }
+.title2 { font-size: 22px; font-weight: 700; margin: 22px 0 10px; }
+.headline { font-size: 17px; font-weight: 600; }
+.body { font-size: 17px; }
+.caption { font-size: 13px; color: var(--text-dim); }
+.dim { color: var(--text-dim); }
+
+/* Cards */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin: 12px 0;
+  border: 1px solid var(--sep);
+}
+.card.tappable { cursor: pointer; transition: transform .12s ease, background .12s ease; }
+.card.tappable:active { transform: scale(0.985); background: var(--surface2); }
+
+/* Buttons — 44pt+ targets */
+.btn {
+  display: block; width: 100%; border: 0; cursor: pointer;
+  min-height: 50px; border-radius: 14px;
+  font-size: 17px; font-weight: 600; font-family: inherit;
+  background: var(--accent); color: #111;
+  margin: 10px 0; padding: 12px 16px;
+  transition: opacity .12s ease, transform .12s ease;
+}
+.btn:active { transform: scale(0.98); opacity: .85; }
+.btn.secondary { background: var(--surface2); color: var(--text); }
+.btn.ghost { background: transparent; color: var(--accent); }
+.btn.danger { background: var(--danger); color: #fff; }
+.btn[disabled] { opacity: .35; pointer-events: none; }
+
+/* Routine card on the menu */
+.routine-card { display: flex; align-items: center; gap: 14px; }
+.routine-dot { width: 46px; height: 46px; border-radius: 12px; flex: none;
+  display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 800; }
+.chevron { margin-left: auto; color: var(--text-dim); font-size: 20px; }
+
+/* Header bar */
+.navbar { display: flex; align-items: center; gap: 8px; padding-top: calc(14px + env(safe-area-inset-top)); }
+.navbar .back { background: none; border: 0; color: var(--accent); font-size: 17px; cursor: pointer; padding: 8px 4px; font-family: inherit; }
+
+/* Week grid */
+.week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 10px 0; }
+.day {
+  text-align: center; padding: 10px 2px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--sep); font-size: 12px; color: var(--text-dim);
+}
+.day .mark { display: block; font-size: 15px; margin-top: 4px; }
+.day.today { border-color: var(--accent); color: var(--text); }
+.day.done .mark { color: var(--accent); }
+.day.selected { background: var(--accent); color: #111; }
+.day.selected .mark { color: #111; }
+
+/* Timer */
+.timer { font-size: 72px; font-weight: 200; text-align: center; font-variant-numeric: tabular-nums; margin: 12px 0; letter-spacing: -1px; }
+.timer.running { color: var(--accent); }
+
+/* Pills / tags */
+.pill { display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  background: var(--surface2); color: var(--text-dim); margin: 3px 4px 3px 0; }
+.pill.accent { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.pill.warn { background: color-mix(in srgb, var(--danger) 18%, transparent); color: #ff6b5e; }
+
+/* Steps */
+.step { display: flex; gap: 14px; align-items: flex-start; }
+.step .anim { width: 84px; height: 84px; flex: none; border-radius: 14px; background: var(--surface2);
+  display: flex; align-items: center; justify-content: center; color: var(--accent); overflow: hidden; }
+.step .anim svg { width: 76px; height: 76px; }
+.cues { margin: 8px 0 0 0; padding-left: 18px; color: var(--text-dim); font-size: 14px; }
+.cues li { margin: 3px 0; }
+
+/* Round dots */
+.dots { display: flex; gap: 8px; justify-content: center; margin: 8px 0; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--sep); }
+.dot.done { background: var(--accent); border-color: var(--accent); }
+.dot.current { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
+
+/* Counter */
+.counter { display: flex; align-items: center; justify-content: center; gap: 22px; margin: 10px 0; }
+.counter button { width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 26px; cursor: pointer;
+  background: var(--surface2); color: var(--text); }
+.counter .val { font-size: 44px; font-weight: 300; min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+
+/* Segmented-ish rows */
+.row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--sep); }
+.row:last-child { border-bottom: 0; }
+input[type="time"], input[type="number"] {
+  background: var(--surface2); border: 1px solid var(--sep); color: var(--text);
+  border-radius: 10px; padding: 8px 12px; font-size: 16px; font-family: inherit;
+}
+
+.footer { text-align: center; margin-top: 34px; }
+.hr { height: 1px; background: var(--sep); margin: 18px 0; }
+.big-emoji { font-size: 40px; text-align: center; margin: 8px 0; }
+.center { text-align: center; }

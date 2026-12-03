@@ -1,0 +1,43 @@
+export interface Theme {
+  bg: string; surface: string; accent: string; accentDim: string;
+  danger: string; hint?: string; text: string; textDim: string;
+}
+
+export interface Dose {
+  type: 'time' | 'reps';
+  sec?: [number, number];      // per-round seconds range (time)
+  rounds?: number | [number, number];
+  sets?: number;               // reps
+  reps?: [number, number];
+  downSec?: number;            // eccentric tempo
+  restSec?: number;
+}
+
+export interface Exercise {
+  id: string; name: string; alt?: string;
+  cues: string[];
+  dose: Dose;
+  ladder?: string[];
+  animation?: string;          // asset key
+  variants?: string[];         // e.g. pull-up / push-up / squat
+}
+
+export interface Phase { id: string; name: string; blurb: string; exercises: Exercise[]; }
+
+export interface Slot { days: string[]; phases: string[]; }
+
+export interface Tier { max: number; label: string; level: number; }
+
+export interface Descriptor {
+  id: string; version: number;
+  name: string; tagline: string;
+  source?: { video?: string };
+  theme: Theme;
+  assessment: { test: string; testName: string; instructions: string[]; tiers: Tier[]; retestWeeks: number };
+  phases: Phase[];
+  schedule: { slots: Slot[]; sessionMin: [number, number] };
+  safety: { checkIn: { id: string; label: string; tone: 'ok' | 'warn' | 'stop' }[]; deload: { weeks: number; note: string } };
+  tips?: string[];
+}
+
+export interface RoutineMeta { id: string; order: number; }
