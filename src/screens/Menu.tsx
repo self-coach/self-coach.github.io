@@ -26,6 +26,14 @@ export default function Menu() {
           </div>
         )}
       </For>
+      <div class="card tappable routine-card" onClick={() => nav('create')} style={{ border: '1px dashed var(--sep)' }}>
+        <div class="routine-dot" style={{ background: 'var(--surface2)', color: 'var(--text)' }}>✨</div>
+        <div>
+          <div class="headline">Create your own routine</div>
+          <div class="caption">With your AI assistant — from a video, a blog post, or your own method</div>
+        </div>
+        <div class="chevron">›</div>
+      </div>
       <p class="footer caption">Self Coach · Apache-2.0 · routines are descriptor-driven content packs</p>
     </div>
   );

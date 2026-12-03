@@ -28,6 +28,15 @@ as data (routine descriptors), rendered as a minimalist Apple-HIG-style app.
 - **PWA** — installable, offline-capable via service worker, localStorage persistence.
   No account, no backend, no tracking.
 
+## Create a routine with AI
+
+The app has a **"Create your own routine"** entry that hands your AI assistant
+(ChatGPT, Claude, or any agent) a ready-made prompt pointing at [`SKILL.md`](SKILL.md) —
+an agent skill that interviews the user (video link, blog post, or own method),
+extracts the protocol and theme, writes the descriptor + animated SVG exercises,
+validates them (`npm run validate`), and walks the user through a browser-only
+pull request. Every routine PR is checked by the `validate-routines` workflow.
+
 ## Repository & hosting
 
 - **Org:** [`self-coach`](https://github.com/self-coach) — dedicated GitHub organization

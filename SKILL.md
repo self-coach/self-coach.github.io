@@ -1,0 +1,164 @@
+---
+name: self-coach-routine
+description: Create a new Self Coach routine (descriptor + assets) and submit it as a pull request to the self-coach/self-coach.github.io repository. Use when a user wants to turn a workout video, training method, or their own program into a routine pack for the Self Coach PWA (https://self-coach.github.io/). Works with any agent (ChatGPT, Claude, pi, Copilot) and requires no local tooling — the whole flow can be done in the browser.
+---
+
+# Self Coach — Routine Creation Skill
+
+You are guiding a user (possibly non-technical) through creating a **routine pack** for the
+Self Coach PWA and submitting it as a pull request. Be warm, concrete, and ask **one
+question at a time**. Never dump the whole schema on the user — translate their answers
+into the schema yourself.
+
+## What a routine pack is
+
+A routine is pure data + assets. No app code changes are needed:
+
+```
+src/data/routines/<routine-id>/descriptor.json   <- the methodology (required)
+src/data/routines/manifest.json                  <- add { "id": "<routine-id>", "order": <next> }
+src/assets/exercises/<animation>.svg             <- one per exercise (required)
+```
+
+`<routine-id>` is lowercase-kebab (e.g. `steel-core`). The app renders everything from
+these files; descriptors are hidden from end users.
+
+## Step 1 — Start from the source
+
+Your FIRST question, always:
+
+> "Do you have a **video** or a **blog post** about the routine you want — or is it
+> your own method?"
+
+### If they give a video (YouTube etc.)
+
+Do the extraction work yourself; the user should only ever confirm choices:
+
+1. Get the URL. Try to obtain the transcript (subtitles, or speech-to-text if you have
+   media tooling). If you cannot access it, ask the user to paste it: YouTube app ->
+   video -> "Show transcript" -> select all / copy. This is the only manual step.
+2. Extract from the transcript: the **benchmark test** (with tier thresholds if stated),
+   the **training phases** and **exercises** (names, coaching cues, doses in seconds /
+   reps / rounds / tempo), the **weekly plan** (which days, which phases, session
+   length), the **safety rules** (what sensations are OK vs stop signals), and any
+   **extras** (nutrition, sleep, retest cadence) for `tips`.
+3. Verify every number. Auto-captions and speech-to-text mishear numbers. If you can
+   capture frames/screenshots, cross-check on-screen tables and chapter cards against
+   the narration; otherwise flag uncertain numbers to the user explicitly
+   ("the video says 3 or 4 rounds — which did you hear?").
+4. Theme: derive the palette from the video's own visuals (title cards, accent colors,
+   background). One vivid accent + near-black or off-white background. If you cannot
+   see the video, ask the user: "3 words for its vibe?"
+
+### If they give a blog post / article
+
+1. Fetch and read the URL (or ask them to paste the text if you cannot).
+2. Extract the same structure: test, phases, exercises + doses, weekly plan, safety
+   notes, extras.
+3. Theme: derive from the site's branding/hero images; otherwise ask for 3 vibe words.
+4. Note the URL for `source.blog`.
+
+### If it is their own method (no source)
+
+Interview them, one question at a time:
+
+1. **Benchmark test**: "How would someone test their current level?" (max hang seconds,
+   max push-ups, plank hold...) -> up to 4 tiers from beginner to advanced.
+2. **Training phases** (2-4): name, 1-line why, exercises. Per exercise: name, 2-4
+   short cues, dose — `time` (seconds range + rounds + rest) for isometrics/timed
+   work, `reps` (sets x reps, optional `downSec` eccentric tempo) for rep work.
+3. **Weekly schedule**: which phases on which days (3-5 training days, 15-30 min).
+4. **Safety**: default check-in is standard (burn=ok, dull ache=warn, sharp pain=stop
+   + 1-week deload). Only change if the method needs it.
+5. **Mood/colors**: "3 words for the vibe?" -> pick the palette.
+
+### Always
+
+Summarize what you extracted back to the user as a short plan ("here's the routine I
+understood — correct?") BEFORE writing any files. Fix misunderstandings at this stage,
+not in the PR.
+
+## Step 2 — Write the descriptor
+
+Copy the reference implementation and adapt:
+`src/data/routines/tendon-steel/descriptor.json` in the repo (raw:
+https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/routines/tendon-steel/descriptor.json)
+
+### Schema reference
+
+| Field | Type | Rules |
+|---|---|---|
+| id | string | must equal the folder name |
+| version | int | start at 1 |
+| name / tagline | string | short; tagline <= 60 chars |
+| source.video / source.blog | string? | origin content URL (video or article) if any |
+| theme | object | 8 colors, hex `#rrggbb`: bg, surface, accent, accentDim, danger, hint, text, textDim |
+| assessment.test / testName | string | kebab id / display name |
+| assessment.instructions | string[] | 3-5 short lines |
+| assessment.tiers | array | [{max:int seconds-or-reps, label, level:0..3}] ascending max, last max = 9999 |
+| assessment.retestWeeks | int | usually 4 |
+| phases[] | array | {id, name, blurb, exercises[]} |
+| exercise.id / name | string | kebab id / display name |
+| exercise.cues | string[] | 2-4 imperative coaching cues |
+| exercise.dose.type=time | object | sec:[lo,hi], rounds: n or [lo,hi], restSec |
+| exercise.dose.type=reps | object | sets, reps:[lo,hi], downSec?, restSec |
+| exercise.ladder | string[]? | progression steps, easy -> hard |
+| exercise.variants | string[]? | user picks one (e.g. Pull-up / Push-up / Squat) |
+| exercise.animation | string | filename without .svg in src/assets/exercises/ |
+| schedule.slots[] | array | {days:[mon..sun], phases:[phase ids]} |
+| schedule.sessionMin | [int,int] | e.g. [15,20] |
+| safety.checkIn | array | [{id,label,tone}] tone in ok/warn/stop |
+| safety.deload | object | {weeks:int, note:string} |
+| tips | string[]? | 2-4 recovery/consistency tips |
+
+### Theme rules
+
+- `accent` must have strong contrast on `bg` (it colors buttons and timers).
+- Dark themes: bg #0a-#16 range, text #f5f5f7, textDim ~#9a9aa0.
+- Light themes: bg #ffffff/#f5f5f7, text #1c1c1e, textDim #6e6e73.
+- accentDim = accent darkened ~35%. danger = a clear red (#c02020 family) unless the
+  theme demands otherwise.
+
+### Exercise animation rules (SVG)
+
+- One file per exercise in `src/assets/exercises/<kebab-name>.svg`.
+- `viewBox="0 0 96 96"`, `fill="none"`, `stroke="currentColor"`, stroke-width 3.5,
+  round caps — a minimal line figure, NOT detailed art.
+- Animate with CSS keyframes inside a `<style>` tag; PREFIX every class and keyframe
+  name with a 2-3 letter exercise prefix (e.g. `.pg-hop`) to avoid collisions.
+- Loop duration 0.7-4s; the motion must demonstrate the movement (sway, lower, bounce).
+- No external refs, no raster images, no text smaller than 8px.
+
+## Step 3 — Validate
+
+If you can run commands: clone the repo, place the files, run `npm run validate`
+(zero-dependency script) and fix anything it reports.
+
+Browser-only flow: carefully re-check the descriptor against the schema table and the
+tendon-steel reference — the repo runs the same validator on every PR and will comment
+if something is wrong.
+
+## Step 4 — Submit as a pull request (browser-only path)
+
+Guide the user through this exact flow, one step per message:
+
+1. Open https://github.com/self-coach/self-coach.github.io and tap **Fork** (top right,
+   create fork under their account).
+2. In their fork, press **.** (period) to open the web editor, or use
+   Add file -> Create new file.
+3. Create `src/data/routines/<id>/descriptor.json` — paste the descriptor.
+4. Edit `src/data/routines/manifest.json` — add their entry with the next `order`.
+5. Create each `src/assets/exercises/<name>.svg` — paste the SVG.
+6. Commit to a new branch, then **Propose changes** -> **Create pull request** with
+   title "Routine: <name>" and a 2-line description (what it trains, source).
+7. Tell them: the automated check must go green; a maintainer reviews and merges; the
+   routine appears on https://self-coach.github.io/ within minutes of merge.
+
+If the user has git locally, the classic clone-branch-commit-push-PR flow is fine too.
+
+## Definition of done
+
+- [ ] descriptor.json validates (`npm run validate` or schema re-check)
+- [ ] manifest.json lists the new id with a unique order
+- [ ] every exercise.animation has a matching SVG following the animation rules
+- [ ] PR opened against self-coach/self-coach.github.io with title "Routine: <name>"
