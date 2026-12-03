@@ -78,6 +78,57 @@ Summarize what you extracted back to the user as a short plan ("here's the routi
 understood — correct?") BEFORE writing any files. Fix misunderstandings at this stage,
 not in the PR.
 
+## Step 1.5 — Public or private?
+
+Once the routine content is confirmed, ALWAYS ask:
+
+> "Do you want this routine **public** — built into the app for everyone, via a pull
+> request a maintainer reviews (can take a little time) — or **private** — a file you
+> import into your own app right now, saved only on your device?"
+
+| | Private (instant) | Public (reviewed) |
+|---|---|---|
+| Delivery | You hand the user a `.json` file | Pull request to the repo |
+| Availability | Their device only (localStorage) | Everyone, built into the app |
+| Animations | **Built-in glyphs only** (see below) | Custom SVGs allowed |
+| Review | Client-side validation on import | CI validator + maintainer |
+
+**Private path constraints (hard rules):**
+- ONE file: the descriptor JSON (pretty-printed). Multiple routines = `.jsonl`
+  (one compact JSON object per line).
+- `exercise.animation` MUST be one of the built-in glyphs:
+  `dead-hang`, `pushup-hold`, `wall-press`, `eccentric`, `pogo-hop`, `rest`.
+  Any other value is rejected at import. Pick the closest movement.
+- Tell the user exactly how to import: open the app -> main menu -> "Import routines"
+  -> pick the file. Invalid entries are skipped with an error toast, so a format
+  mistake means their routine silently doesn't appear — hence the zero-error policy.
+
+## Format discipline — zero-error policy (MANDATORY, both paths)
+
+A rejected import or a failing PR check wastes the user's trust. Follow this exactly:
+
+1. **Start from the reference, never from scratch.** Copy
+   `src/data/routines/tendon-steel/descriptor.json` (raw URL in Step 2) and mutate it.
+2. **JSON strictness**: no comments, no trailing commas, no single quotes, no
+   `NaN`/`Infinity`, no unescaped line breaks inside strings. Numbers are numbers
+   (`30` not `"30"`). Ranges are two-element arrays (`[20,30]`), never `"20-30"`.
+3. **Identifier rules**: every `id` lowercase-kebab; public routines: descriptor
+   `id` == folder name == manifest entry.
+4. **Cross-reference integrity** (check each one explicitly):
+   - every `schedule.slots[].phases` value exists in `phases[].id`
+   - `assessment.tiers` strictly ascending by `max`, last `max` = 9999
+   - every `exercise.animation` is built-in (private) or has a matching SVG (public)
+   - every theme color matches `#rrggbb` (6 hex digits, lowercase)
+5. **Two-pass rule**: after writing the final file, re-read it top to bottom once
+   more against the schema table. Then run a THIRD check:
+   - public path: `npm run validate` must print `ok` — no exceptions
+   - private path: walk the validation checklist yourself, line by line, and state
+     the result ("checked 14 rule groups, 0 problems")
+6. **If anything fails: fix and restart the whole check from rule 1.** Never deliver
+   a file you have not fully re-verified after the last edit.
+7. Show the user the final summary: routine name, phases, days, and "format verified ✓"
+   before handing over the file or opening the PR.
+
 ## Step 2 — Write the descriptor
 
 Copy the reference implementation and adapt:
@@ -155,6 +206,14 @@ Guide the user through this exact flow, one step per message:
    routine appears on https://self-coach.github.io/ within minutes of merge.
 
 If the user has git locally, the classic clone-branch-commit-push-PR flow is fine too.
+
+## Alternative: share without a PR
+
+Users can also exchange routines directly in the app: main menu -> "Export (.json)"
+per routine or "Export all (.jsonl)", and "Import routines" accepts both formats
+(validated client-side, saved to localStorage on the device). A JSON/JSONL file you
+produce for the user works the same way — it just will not be built into the app for
+everyone until it goes through the PR flow above.
 
 ## Definition of done
 

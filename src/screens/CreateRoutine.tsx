@@ -5,7 +5,7 @@ const PROMPT = `Please read and follow this skill: https://raw.githubusercontent
 
 I want to create a new routine for the Self Coach app (https://self-coach.github.io/).
 
-Guide me step by step, one question at a time, in simple non-technical language. Start by asking me whether I have a video or a blog post about the routine (or my own method), then do the extraction work yourself, show me the routine you understood for confirmation, and finally walk me through submitting it as a pull request on GitHub using only the browser.`;
+Guide me step by step, one question at a time, in simple non-technical language. Start by asking me whether I have a video or a blog post about the routine (or my own method), do the extraction work yourself, and show me the routine you understood for confirmation. Then ask whether I want it public (built into the app for everyone, via a reviewed pull request) or private (a file I import into my own app immediately), and follow the matching path in the skill. Be extremely strict about the file format — verify it completely before handing it to me.`;
 
 const CHATGPT = 'https://chatgpt.com/?q=' + encodeURIComponent(PROMPT);
 const CLAUDE = 'https://claude.ai/new?q=' + encodeURIComponent(PROMPT);
