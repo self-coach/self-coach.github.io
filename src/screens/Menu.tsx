@@ -6,6 +6,7 @@ import { canPromptInstall, isInstalled, isIOS, promptInstall } from '../lib/inst
 import { shareOrCopy, appShareUrl, routineShareUrl } from '../lib/share';
 import { exportRoutine, exportAllRoutines, importRoutinesFile } from '../lib/routineIO';
 import { deleteCustomRoutine } from '../lib/customRoutines';
+import { isMyRoutine, removeMyRoutine } from '../lib/myRoutines';
 import { t, langPref, setLang } from '../lib/i18n';
 import type { Descriptor } from '../lib/types';
 
@@ -64,6 +65,13 @@ export default function Menu() {
       <p class="dim">{t('app.tagline')}</p>
 
       <div class="section-label">{t('menu.programs')}</div>
+      <Show when={routines().length === 0}>
+        <div class="card hero">
+          <div class="headline">{t('menu.emptyTitle')}</div>
+          <p class="caption">{t('menu.emptySub')}</p>
+          <button class="btn" onClick={() => nav('catalog')}>{t('menu.emptyCta')}</button>
+        </div>
+      </Show>
       <For each={routines()}>
         {(r) => {
           const meta = () => cardMeta(r);
@@ -93,6 +101,14 @@ export default function Menu() {
       </For>
 
       <div class="section-label">{t('menu.add')}</div>
+      <div class="card tappable routine-card" onClick={() => nav('catalog')} style={{ border: '1px dashed var(--sep)' }}>
+        <div class="routine-dot" style={{ background: 'var(--surface2)', color: 'var(--text)' }}>▦</div>
+        <div>
+          <div class="headline">{t('menu.browseCatalog')}</div>
+          <div class="caption">{t('menu.browseCatalogSub')}</div>
+        </div>
+        <div class="chevron">›</div>
+      </div>
       <div class="card tappable routine-card" onClick={() => nav('create')} style={{ border: '1px dashed var(--sep)' }}>
         <div class="routine-dot" style={{ background: 'var(--surface2)', color: 'var(--text)' }}>✨</div>
         <div>
@@ -173,7 +189,15 @@ export default function Menu() {
                   showToast(t('toast.exported', { id: r().id }));
                 }}>{t('sheet.export')}</button>
                 <button class="sheet-btn danger" onClick={() => setConfirmReset(true)}>{t('sheet.reset')}</button>
-                <Show when={isCustomRoutine(r().id)}>
+                <Show when={isCustomRoutine(r().id)} fallback={
+                  <button class="sheet-btn danger" onClick={() => {
+                    removeMyRoutine(r().id);
+                    setRoutines(listRoutines());
+                    setVersion(v => v + 1);
+                    setSheetFor(null);
+                    showToast(t('toast.removed'));
+                  }}>{t('sheet.remove')}</button>
+                }>
                   <button class="sheet-btn danger" onClick={() => {
                     deleteCustomRoutine(r().id);
                     setRoutines(listRoutines());

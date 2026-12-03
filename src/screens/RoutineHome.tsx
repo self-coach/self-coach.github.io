@@ -4,6 +4,8 @@ import { loadState, todayISO, todayWeekday, WEEKDAYS, computeStreak, doneDaysThi
 import { nav } from '../lib/router';
 import { shareOrCopy, routineShareUrl } from '../lib/share';
 import { t, dayLabels, dayFull } from '../lib/i18n';
+import { addMyRoutine, isMyRoutine } from '../lib/myRoutines';
+import { isCustomRoutine } from '../lib/descriptor';
 import Tip from './Tip';
 import type { Descriptor } from '../lib/types';
 
@@ -48,6 +50,7 @@ export default function RoutineHome(props: { id: string }) {
   const r = getRoutine(props.id)!;
   const [st] = createSignal(loadState(r.id));
   const [shared, setShared] = createSignal(false);
+  const [inLibrary, setInLibrary] = createSignal(isMyRoutine(r.id) || isCustomRoutine(r.id));
   async function share() {
     const res = await shareOrCopy(r.name + ' — Self Coach', r.tagline, routineShareUrl(r.id));
     if (res === 'copied') setShared(true), setTimeout(() => setShared(false), 2500);
@@ -101,6 +104,13 @@ export default function RoutineHome(props: { id: string }) {
       </div>
       <h1 class="large-title">{r.name}</h1>
       <p class="dim">{r.tagline}</p>
+
+      <Show when={!inLibrary()}>
+        <div class="card hero">
+          <div class="headline">{t('home.addTitle')}</div>
+          <button class="btn" onClick={() => { addMyRoutine(r.id); setInLibrary(true); }}>{t('home.addToMine')}</button>
+        </div>
+      </Show>
 
       <Show when={deload()}>
         <div class="card" style={{ border: '1px solid var(--danger)' }}>

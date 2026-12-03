@@ -1,21 +1,28 @@
 import type { Descriptor, RoutineMeta } from './types';
 import { loadCustomRoutines, isCustomRoutine as isCustom } from './customRoutines';
+import { loadMyRoutines } from './myRoutines';
 
 const descModules = import.meta.glob('../data/routines/*/descriptor.json', { eager: true, import: 'default' }) as Record<string, Descriptor>;
 import manifestJson from '../data/routines/manifest.json';
 
 const manifest = manifestJson as RoutineMeta[];
 
-/** Bundled routines first (manifest order), then imported ones (import order). */
-export function listRoutines(): Descriptor[] {
-  const bundled = manifest
+/** All routines shipped with the app (the catalog), in manifest order. */
+export function catalogRoutines(): Descriptor[] {
+  return manifest
     .slice()
     .sort((a, b) => a.order - b.order)
     .map(m => descModules['../data/routines/' + m.id + '/descriptor.json'])
     .filter(Boolean);
-  const bundledIds = new Set(bundled.map(d => d.id));
-  const custom = loadCustomRoutines().filter(d => !bundledIds.has(d.id));
-  return [...bundled, ...custom];
+}
+
+/** The user's library: catalog routines they added + imported custom ones. */
+export function listRoutines(): Descriptor[] {
+  const mine = new Set(loadMyRoutines());
+  const added = catalogRoutines().filter(d => mine.has(d.id));
+  const addedIds = new Set(added.map(d => d.id));
+  const custom = loadCustomRoutines().filter(d => !addedIds.has(d.id));
+  return [...added, ...custom];
 }
 
 export function getRoutine(id: string): Descriptor | undefined {

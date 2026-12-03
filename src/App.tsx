@@ -6,6 +6,7 @@ import Assessment from './screens/Assessment';
 import Session from './screens/Session';
 import Schedule from './screens/Schedule';
 import CreateRoutine from './screens/CreateRoutine';
+import Catalog from './screens/Catalog';
 import Progress from './screens/Progress';
 
 export default function App() {
@@ -22,6 +23,9 @@ export default function App() {
         </Match>
         <Match when={route()[0] === 'r' && route()[2] === 'session'}>
           <Session id={route()[1]} day={route()[3] ?? 'today'} />
+        </Match>
+        <Match when={route()[0] === 'catalog'}>
+          <Catalog />
         </Match>
         <Match when={route()[0] === 'create'}>
           <CreateRoutine />

@@ -234,7 +234,9 @@ Guide the user through this exact flow, one step per message:
 6. Commit to a new branch, then **Propose changes** -> **Create pull request** with
    title "Routine: <name>" and a 2-line description (what it trains, source).
 7. Tell them: the automated check must go green; a maintainer reviews and merges; the
-   routine appears on https://self-coach.github.io/ within minutes of merge.
+   routine then appears in the app's **catalog** (main menu -> Browse the catalog)
+   within minutes of merge — users add it to their programs with one tap. The share
+   URL https://self-coach.github.io/r/<id>/ also works right after merge.
 
 If the user has git locally, the classic clone-branch-commit-push-PR flow is fine too.
 
