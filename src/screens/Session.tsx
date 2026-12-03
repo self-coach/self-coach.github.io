@@ -3,13 +3,12 @@ import { getRoutine } from '../lib/descriptor';
 import { loadState, saveState, todayISO, todayWeekday, WEEKDAYS, computeStreak, isoWeekKey } from '../lib/store';
 import { nav } from '../lib/router';
 import { vib } from '../lib/share';
+import { t, dayFull } from '../lib/i18n';
 import { themeVars, slotsFor } from './RoutineHome';
 import Anim from './Anim';
 import type { Descriptor, Exercise } from '../lib/types';
 
 interface Step { phaseId: string; phaseName: string; ex: Exercise; }
-
-const DAY_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 function doseText(ex: Exercise, deload: boolean, level: number): string {
   const d = ex.dose;
@@ -18,15 +17,17 @@ function doseText(ex: Exercise, deload: boolean, level: number): string {
     let secs = Math.round(lo + (hi - lo) * Math.min(level, 3) / 3);
     let rounds = Array.isArray(d.rounds) ? d.rounds[0] : (d.rounds ?? 3);
     if (deload) { secs = Math.max(10, Math.round(secs / 2)); rounds = Math.max(1, rounds - 1); }
-    return secs + 's × ' + rounds + ' rounds';
+    return t('session.doseRounds', { s: secs, r: rounds });
   }
   let sets = d.sets ?? 3;
   let reps = d.reps ? d.reps[0] : 5;
   if (deload) sets = Math.max(2, sets - 1);
-  return sets + ' × ' + reps + (d.downSec ? ' · ' + d.downSec + 's down' : '');
+  return d.downSec
+    ? t('session.doseReps', { sets, reps, sec: d.downSec })
+    : t('session.doseRepsPlain', { sets, reps });
 }
 
-export function stepsForToday(r: Descriptor, deload: boolean): Step[] {
+export function stepsForToday(r: Descriptor): Step[] {
   const st = loadState(r.id);
   const today = todayWeekday();
   const phaseIds = slotsFor(r, st).filter(s => s.days.includes(today)).flatMap(s => s.phases);
@@ -52,7 +53,7 @@ function nextSessionLabel(r: Descriptor): string | null {
     if (sl.length) {
       const names = sl.flatMap(s => s.phases)
         .map(pid => r.phases.find(p => p.id === pid)?.name ?? pid).join(' + ');
-      return (off === 1 ? 'Tomorrow' : DAY_FULL[(startIdx + off) % 7]) + ' · ' + names;
+      return (off === 1 ? t('home.tomorrow') : dayFull()[(startIdx + off) % 7]) + ' · ' + names;
     }
   }
   return null;
@@ -71,7 +72,7 @@ function RingTimer(props: { remaining: number; total: number; running: boolean; 
       </svg>
       <div class="t">
         <div class="num">{props.remaining}</div>
-        <div class="sub">{props.label ?? 'seconds'}</div>
+        <div class="sub">{props.label ?? t('session.seconds')}</div>
       </div>
     </div>
   );
@@ -82,7 +83,7 @@ export default function Session(props: { id: string; day: string }) {
   const st0 = loadState(r.id);
   const deload = !!(st0.deloadUntil && st0.deloadUntil >= todayISO());
   const level = st0.level ?? 0;
-  const steps = stepsForToday(r, deload);
+  const steps = stepsForToday(r);
 
   const [idx, setIdx] = createSignal(0);
   const [round, setRound] = createSignal(0);
@@ -90,7 +91,7 @@ export default function Session(props: { id: string; day: string }) {
   const [remaining, setRemaining] = createSignal(0);
   const [totalSec, setTotalSec] = createSignal(0);
   const [running, setRunning] = createSignal(false);
-  const [started, setStarted] = createSignal(false); // current round timer was started at least once
+  const [started, setStarted] = createSignal(false);
   const [repsDone, setRepsDone] = createSignal(0);
   const [setsDone, setSetsDone] = createSignal(0);
   const [checkedIn, setCheckedIn] = createSignal<string | null>(null);
@@ -197,21 +198,22 @@ export default function Session(props: { id: string; day: string }) {
   return (
     <div style={themeVars(r)}>
       <div class="navbar">
-        <button class="back" aria-label={'Back to ' + r.name} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
+        <button class="back" aria-label={t('common.back')} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
       </div>
 
       <Show when={steps.length === 0}>
-        <div class="card"><div class="headline">Rest day</div><p class="caption">Nothing scheduled today.</p></div>
+        <div class="card"><div class="headline">{t('session.restDay')}</div><p class="caption">{t('session.nothingToday')}</p></div>
       </Show>
 
       <Show when={steps.length > 0 && (mode() === 'work' || mode() === 'rest')}>
-        <p class="caption">{step().phaseName} · step {idx() + 1} of {steps.length}</p>
+        <p class="caption">{step().phaseName} · {t('session.step', { a: idx() + 1, b: steps.length })}</p>
         <h1 class="large-title" style={{ 'font-size': '28px' }}>{step().ex.name}</h1>
 
         <Show when={step().ex.alt}><p class="caption">{step().ex.alt}</p></Show>
 
         <div class="step">
-          <Anim name={mode() === 'rest' ? 'rest' : step().ex.animation} />
+          <Anim name={mode() === 'rest' ? 'rest' : step().ex.animation}
+            image={mode() === 'rest' ? undefined : step().ex.image} />
           <div>
             <span class="pill accent">{doseText(step().ex, deload, level)}</span>
             <Show when={step().ex.variants}>
@@ -227,24 +229,24 @@ export default function Session(props: { id: string; day: string }) {
 
         <Show when={mode() === 'work' && step().ex.dose.type === 'time'}>
           <RingTimer remaining={remaining() || workSecs(step().ex)} total={totalSec() || workSecs(step().ex)}
-            running={running()} label={'round ' + (round() + 1) + ' of ' + totalRounds(step().ex)} />
+            running={running()} label={t('session.round', { a: round() + 1, b: totalRounds(step().ex) })} />
           <div class="dots">
             <For each={Array.from({ length: totalRounds(step().ex) })}>{(_, i) => <span class={'dot' + (i() < round() ? ' done' : i() === round() ? ' current' : '')} />}</For>
           </div>
         </Show>
 
         <Show when={mode() === 'rest'}>
-          <RingTimer remaining={remaining()} total={totalSec()} running={running()} label="rest" />
-          <p class="caption center">Next up: {step().ex.name} — round {round() + 1}</p>
+          <RingTimer remaining={remaining()} total={totalSec()} running={running()} label={t('session.rest')} />
+          <p class="caption center">{t('session.nextUp', { name: step().ex.name, n: round() + 1 })}</p>
         </Show>
 
         <Show when={mode() === 'work' && step().ex.dose.type === 'reps'}>
           <div class="counter">
-            <button aria-label="One rep less" onClick={() => setRepsDone(Math.max(0, repsDone() - 1))}>−</button>
+            <button aria-label={t('session.repLess')} onClick={() => setRepsDone(Math.max(0, repsDone() - 1))}>−</button>
             <span class="val">{repsDone()}</span>
-            <button aria-label="One rep more" onClick={() => setRepsDone(repsDone() + 1)}>+</button>
+            <button aria-label={t('session.repMore')} onClick={() => setRepsDone(repsDone() + 1)}>+</button>
           </div>
-          <p class="caption center">set {setsDone() + 1} of {totalRounds(step().ex)} · lower {step().ex.dose.downSec}s, up normal speed</p>
+          <p class="caption center">{t('session.setOf', { a: setsDone() + 1, b: totalRounds(step().ex), s: step().ex.dose.downSec ?? 0 })}</p>
           <div class="dots">
             <For each={Array.from({ length: totalRounds(step().ex) })}>{(_, i) => <span class={'dot' + (i() < setsDone() ? ' done' : i() === setsDone() ? ' current' : '')} />}</For>
           </div>
@@ -253,31 +255,31 @@ export default function Session(props: { id: string; day: string }) {
         <div class="controls-bar">
           <Show when={mode() === 'work' && step().ex.dose.type === 'time'}>
             <Show when={!running()}>
-              <button class="btn" onClick={beginWork}>{started() ? 'Resume round ' + (round() + 1) : 'Start round ' + (round() + 1)}</button>
+              <button class="btn" onClick={beginWork}>{started() ? t('session.resumeRound', { n: round() + 1 }) : t('session.startRound', { n: round() + 1 })}</button>
             </Show>
             <Show when={running()}>
-              <button class="btn secondary" onClick={clear}>Pause</button>
+              <button class="btn secondary" onClick={clear}>{t('session.pause')}</button>
             </Show>
             <div class="quiet">
-              <button onClick={endWorkRound}>Skip round</button>
-              <button onClick={nextExercise}>Skip exercise</button>
+              <button onClick={endWorkRound}>{t('session.skipRound')}</button>
+              <button onClick={nextExercise}>{t('session.skipExercise')}</button>
             </div>
           </Show>
           <Show when={mode() === 'work' && step().ex.dose.type === 'reps'}>
-            <button class="btn" onClick={repSetDone}>Set {setsDone() + 1} done</button>
+            <button class="btn" onClick={repSetDone}>{t('session.setDone', { n: setsDone() + 1 })}</button>
             <div class="quiet">
-              <button onClick={nextExercise}>Skip exercise</button>
+              <button onClick={nextExercise}>{t('session.skipExercise')}</button>
             </div>
           </Show>
           <Show when={mode() === 'rest'}>
-            <button class="btn" onClick={() => { clear(); setMode('work'); setStarted(false); }}>Skip rest</button>
+            <button class="btn" onClick={() => { clear(); setMode('work'); setStarted(false); }}>{t('session.skipRest')}</button>
           </Show>
         </div>
       </Show>
 
       <Show when={mode() === 'checkin'}>
-        <h1 class="large-title" style={{ 'font-size': '28px' }}>Body check</h1>
-        <p class="dim">How did that feel? Your coach uses this to adjust next week.</p>
+        <h1 class="large-title" style={{ 'font-size': '28px' }}>{t('session.bodyCheck')}</h1>
+        <p class="dim">{t('session.bodyCheckSub')}</p>
         <For each={r.safety.checkIn}>
           {(c) => (
             <button
@@ -293,22 +295,22 @@ export default function Session(props: { id: string; day: string }) {
           <div class="c-ring" />
           <div class="c-check">✓</div>
         </div>
-        <h1 class="large-title center" style={{ 'font-size': '28px' }}>Session done</h1>
-        <p class="dim center">Steady habits beat heroic weeks.</p>
+        <h1 class="large-title center" style={{ 'font-size': '28px' }}>{t('session.done')}</h1>
+        <p class="dim center">{t('session.doneSub')}</p>
         <div class="card">
-          <div class="summary-row"><span class="caption">Time</span><span class="v">{elapsed()}</span></div>
-          <div class="summary-row"><span class="caption">Rounds completed</span><span class="v">{roundsDone()}</span></div>
-          <div class="summary-row"><span class="caption">Consistency streak</span><span class="v">🔥 {finalStreak()} week{finalStreak() === 1 ? '' : 's'}</span></div>
+          <div class="summary-row"><span class="caption">{t('session.time')}</span><span class="v">{elapsed()}</span></div>
+          <div class="summary-row"><span class="caption">{t('session.roundsDone')}</span><span class="v">{roundsDone()}</span></div>
+          <div class="summary-row"><span class="caption">{t('session.streak')}</span><span class="v">{t('home.streakWeeks', { n: finalStreak() })}</span></div>
           <Show when={nextSessionLabel(r)}>
-            <div class="summary-row"><span class="caption">Next</span><span class="v">{nextSessionLabel(r)}</span></div>
+            <div class="summary-row"><span class="caption">{t('session.next')}</span><span class="v">{nextSessionLabel(r)}</span></div>
           </Show>
         </div>
         <Show when={checkedIn() === 'sharp'}>
           <div class="card" style={{ border: '1px solid var(--danger)' }}>
-            <p class="caption">{r.safety.deload.note} Your streak is frozen, not broken.</p>
+            <p class="caption">{r.safety.deload.note} {t('home.deloadSuffix')}</p>
           </div>
         </Show>
-        <button class="btn" onClick={() => nav('r', r.id)}>Back to program</button>
+        <button class="btn" onClick={() => nav('r', r.id)}>{t('session.backToProgram')}</button>
       </Show>
     </div>
   );

@@ -62,6 +62,13 @@ npm run build   # -> dist/
 
 Deploys automatically to GitHub Pages on push to `main` (Actions).
 
+## Exercise visuals
+
+Three tiers, picked per exercise: premium animated SVG glyphs · an embedded catalog
+of 106 [Lucide](https://lucide.dev) icons (`icon:<name>`, ISC licensed, see
+`src/data/icons.json`) with a built-in motion · or a small embedded data-URI image
+(png/jpeg/webp/gif, SVG forbidden, ~200KB cap). All validated in CI and at import.
+
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+Apache-2.0 — see [LICENSE](LICENSE). Icons: Lucide (ISC, © Lucide Contributors).

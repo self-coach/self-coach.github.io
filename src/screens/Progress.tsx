@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
 import { loadState, isoWeekKey } from '../lib/store';
 import { nav } from '../lib/router';
+import { t } from '../lib/i18n';
 import { themeVars } from './RoutineHome';
 
 export default function Progress(props: { id: string }) {
@@ -55,33 +56,33 @@ export default function Progress(props: { id: string }) {
   return (
     <div style={themeVars(r)}>
       <div class="navbar">
-        <button class="back" aria-label={'Back to ' + r.name} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
+        <button class="back" aria-label={t('common.back')} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
       </div>
-      <h1 class="large-title">Progress</h1>
+      <h1 class="large-title">{t('prog.title')}</h1>
 
       <div class="card center">
-        <div class="caption">{r.assessment.testName} best</div>
+        <div class="caption">{t('prog.best', { test: r.assessment.testName })}</div>
         <div class="timer running" style={{ 'font-size': '72px', margin: '4px 0' }}>{best()}s</div>
         <Show when={retestDue() !== null}>
           <span class={'pill ' + (retestDue()! <= 0 ? 'warn' : 'accent')}>
-            {retestDue()! <= 0 ? 'Retest due — beat your number!' : 'Next retest in ' + retestDue() + ' days'}
+            {retestDue()! <= 0 ? t('prog.retestDue') : t('prog.retestIn', { n: retestDue()! })}
           </span>
         </Show>
       </div>
 
       <Show when={spark()}>
-        <h2 class="title2">{r.assessment.testName} history</h2>
+        <h2 class="title2">{t('prog.history', { test: r.assessment.testName })}</h2>
         <div class="card">
           <svg viewBox={'0 0 ' + spark()!.W + ' ' + spark()!.H} style={{ width: '100%' }} role="img"
             aria-label={r.assessment.testName + ' history sparkline'}>
             <path d={spark()!.path} fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
             <For each={spark()!.pts}>{(p) => <circle cx={String(p[0])} cy={String(p[1])} r="4" fill="var(--accent)" />}</For>
           </svg>
-          <p class="caption">{history().length} tests · latest {history()[history().length - 1]?.s}s on {history()[history().length - 1]?.d}</p>
+          <p class="caption">{t('prog.tests', { n: history().length, s: history()[history().length - 1]?.s ?? 0, d: history()[history().length - 1]?.d ?? '' })}</p>
         </div>
       </Show>
 
-      <h2 class="title2">Sessions per week</h2>
+      <h2 class="title2">{t('prog.sessionsPerWeek')}</h2>
       <div class="card">
         <div class="bars" role="img" aria-label="Sessions per week bar chart">
           <For each={weeks()}>
@@ -94,10 +95,10 @@ export default function Progress(props: { id: string }) {
             )}
           </For>
         </div>
-        <p class="caption">{totalSessions()} sessions total</p>
+        <p class="caption">{t('prog.total', { n: totalSessions() })}</p>
       </div>
 
-      <button class="btn ghost" onClick={() => nav('r', r.id, 'assess')}>Retake the test</button>
+      <button class="btn ghost" onClick={() => nav('r', r.id, 'assess')}>{t('prog.retake')}</button>
     </div>
   );
 }

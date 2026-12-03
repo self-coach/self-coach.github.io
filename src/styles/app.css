@@ -98,6 +98,11 @@ body {
 .step .anim { width: 84px; height: 84px; flex: none; border-radius: 14px; background: var(--surface2);
   display: flex; align-items: center; justify-content: center; color: var(--accent); overflow: hidden; }
 .step .anim svg { width: 76px; height: 76px; }
+.anim-icon svg { width: 52px; height: 52px; animation: icon-breathe 2.4s ease-in-out infinite; }
+@keyframes icon-breathe { 0%,100% { transform: scale(1); opacity: .85; } 50% { transform: scale(1.12); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .anim-icon svg { animation: none; } }
+.anim-img { padding: 0; }
+.anim-img img { width: 100%; height: 100%; object-fit: cover; border-radius: 14px; display: block; }
 .cues { margin: 8px 0 0 0; padding-left: 18px; color: var(--text-dim); font-size: 14px; }
 .cues li { margin: 3px 0; }
 

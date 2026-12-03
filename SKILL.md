@@ -96,12 +96,42 @@ Once the routine content is confirmed, ALWAYS ask:
 **Private path constraints (hard rules):**
 - ONE file: the descriptor JSON (pretty-printed). Multiple routines = `.jsonl`
   (one compact JSON object per line).
-- `exercise.animation` MUST be one of the built-in glyphs:
-  `dead-hang`, `pushup-hold`, `wall-press`, `eccentric`, `pogo-hop`, `rest`.
-  Any other value is rejected at import. Pick the closest movement.
+- Exercise visuals follow the 3-tier system below (glyphs, icons, images).
 - Tell the user exactly how to import: open the app -> main menu -> "Import routines"
   -> pick the file. Invalid entries are skipped with an error toast, so a format
   mistake means their routine silently doesn't appear — hence the zero-error policy.
+
+## Exercise visuals — the 3-tier system (both paths)
+
+Pick per exercise, in this preference order:
+
+**Tier 1 — Premium animated glyphs** (best: hand-crafted, animated, on-brand).
+Set `"animation"` to one of: `dead-hang`, `pushup-hold`, `wall-press`,
+`eccentric`, `pogo-hop`, `rest`. Use whenever one genuinely matches the movement.
+
+**Tier 2 — Embedded icon library** (great coverage, still animated via a gentle
+built-in "breathe" motion). Set `"animation": "icon:<name>"`. The catalog is the
+`icons` object of
+https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/icons.json
+— FETCH IT and pick real names from it (106 Lucide icons: person-running,
+person-standing, person-sitting, person-walking, person-swimming, person-cycling,
+person-arms-spread, dumbbell, weight-tilde, activity, heart-pulse, timer, flame,
+moon, sun, salad, glass-water, brain, sparkles, trophy, target, mountain, waves...).
+NEVER invent an icon name — only names present in that file pass validation.
+
+**Tier 3 — Embedded image** (last resort, when nothing fits — e.g. a very specific
+pose). Set `"image"` instead of `"animation"` (they are mutually exclusive):
+- Value: a single `data:image/...;base64,...` URI. Allowed types: **png, jpeg,
+  webp, gif** — GIF is the only way to get custom motion.
+- **SVG data URIs are FORBIDDEN** (script-execution risk) and rejected by validators.
+- Hard cap: ~200KB decoded per image (base64 length <= 280000 chars). localStorage
+  on the user's device is ~5MB total — keep images small: 512x512 max, square,
+  subject centered, dark or transparent background, compress before encoding
+  (e.g. WebP q80). One image per exercise, and only where tiers 1-2 truly fail.
+- Style guidance: minimal, high-contrast, single subject — it sits in a small
+  rounded tile next to the cues.
+
+Always tell the user which tier you used per exercise and why.
 
 ## Format discipline — zero-error policy (MANDATORY, both paths)
 
@@ -148,6 +178,7 @@ https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/
 | assessment.instructions | string[] | 3-5 short lines |
 | assessment.tiers | array | [{max:int seconds-or-reps, label, level:0..3}] ascending max, last max = 9999 |
 | assessment.retestWeeks | int | usually 4 |
+| assessment.startLabel / stopLabel | string? | timer button labels matching the test (e.g. "Feet off the ground — start" / "Feet down — stop" for a hang; "Close your eyes — start" / "I fell asleep — stop" for a sleep test). ALWAYS set these to fit the test — the app chrome auto-localizes but these are yours. |
 | phases[] | array | {id, name, blurb, exercises[]} |
 | exercise.id / name | string | kebab id / display name |
 | exercise.cues | string[] | 2-4 imperative coaching cues |

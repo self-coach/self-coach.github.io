@@ -21,6 +21,12 @@ function isStr(v) { return typeof v === 'string' && v.length > 0; }
 function isNum(v) { return typeof v === 'number' && Number.isFinite(v); }
 function isRange(v) { return Array.isArray(v) && v.length === 2 && v.every(isNum) && v[0] <= v[1]; }
 
+const icons = JSON.parse(readFileSync(join(root, 'src/data/icons.json'), 'utf8')).icons;
+const ICON_NAMES = Object.keys(icons);
+const GLYPHS = ['dead-hang', 'pushup-hold', 'wall-press', 'eccentric', 'pogo-hop', 'rest'];
+const SAFE_IMAGE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
+const MAX_IMAGE_B64 = 280000;
+
 const manifest = JSON.parse(readFileSync(join(dataDir, 'manifest.json'), 'utf8'));
 if (!Array.isArray(manifest)) err('manifest.json', 'must be an array');
 const orders = new Set();
@@ -89,10 +95,24 @@ for (const m of manifest) {
         if (!isNum(dose.sets)) err(file, at + ': dose.sets required');
         if (!isRange(dose.reps)) err(file, at + ': dose.reps must be [lo,hi]');
       } else err(file, at + ': dose.type must be "time" or "reps"');
+      if (ex.animation && ex.image) err(file, at + ': use either animation or image, not both');
       if (ex.animation) {
-        if (!KEBAB.test(ex.animation)) err(file, at + ': animation name must be kebab-case');
-        else if (!existsSync(join(animDir, ex.animation + '.svg')))
+        if (ex.animation.startsWith('icon:')) {
+          if (!ICON_NAMES.includes(ex.animation.slice(5)))
+            err(file, at + ': unknown icon "' + ex.animation + '" — see src/data/icons.json');
+        } else if (GLYPHS.includes(ex.animation)) {
+          // built-in premium glyph, fine
+        } else if (!KEBAB.test(ex.animation)) {
+          err(file, at + ': animation name must be kebab-case, icon:<name>, or a glyph');
+        } else if (!existsSync(join(animDir, ex.animation + '.svg'))) {
           err(file, at + ': missing src/assets/exercises/' + ex.animation + '.svg');
+        }
+      }
+      if (ex.image) {
+        if (typeof ex.image !== 'string' || !SAFE_IMAGE.test(ex.image))
+          err(file, at + ': image must be data:image/(png|jpeg|webp|gif);base64 (no SVG data URIs)');
+        else if (ex.image.length > MAX_IMAGE_B64)
+          err(file, at + ': image too large (max ~200KB decoded)');
       }
     }
   }

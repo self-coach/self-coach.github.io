@@ -1,6 +1,10 @@
 import type { Descriptor } from './types';
+import iconsData from '../data/icons.json';
 
 export const ANIMATIONS = ['dead-hang', 'pushup-hold', 'wall-press', 'eccentric', 'pogo-hop', 'rest'];
+export const ICON_NAMES = Object.keys((iconsData as { icons: Record<string, string> }).icons);
+const SAFE_IMAGE = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=\s]+$/;
+export const MAX_IMAGE_B64 = 280_000; // ~200KB decoded
 const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 const HEX = /^#[0-9a-fA-F]{6}$/;
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -60,8 +64,20 @@ export function validateDescriptor(d: any): string[] {
         if (!isNum(dose.sets)) e.push(at + ': dose.sets required');
         if (!isRange(dose.reps)) e.push(at + ': dose.reps must be [lo,hi]');
       } else e.push(at + ': dose.type must be time or reps');
-      if (ex.animation && !ANIMATIONS.includes(ex.animation))
-        e.push(at + ': unknown animation "' + ex.animation + '" (available: ' + ANIMATIONS.join(', ') + ')');
+      if (ex.animation && ex.image) e.push(at + ': use either animation or image, not both');
+      if (ex.animation) {
+        if (ex.animation.startsWith('icon:')) {
+          if (!ICON_NAMES.includes(ex.animation.slice(5)))
+            e.push(at + ': unknown icon "' + ex.animation + '" — see src/data/icons.json for the catalog');
+        } else if (!ANIMATIONS.includes(ex.animation))
+          e.push(at + ': unknown animation "' + ex.animation + '" (glyphs: ' + ANIMATIONS.join(', ') + ', or icon:<name>)');
+      }
+      if (ex.image) {
+        if (typeof ex.image !== 'string' || !SAFE_IMAGE.test(ex.image))
+          e.push(at + ': image must be a data:image/(png|jpeg|webp|gif);base64 URI — SVG data URIs are not allowed');
+        else if (ex.image.length > MAX_IMAGE_B64)
+          e.push(at + ': image too large (' + Math.round(ex.image.length / 1024) + 'KB base64, max ~' + Math.round(MAX_IMAGE_B64 / 1024) + 'KB)');
+      }
     }
   }
 

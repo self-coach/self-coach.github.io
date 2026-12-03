@@ -2,10 +2,9 @@ import { For, createSignal } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
 import { loadState, saveState, WEEKDAYS } from '../lib/store';
 import { nav } from '../lib/router';
+import { t, dayLabels } from '../lib/i18n';
 import { themeVars, slotsFor } from './RoutineHome';
 import { buildICS, downloadICS, routineEvents } from '../lib/ics';
-
-const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
 
 export default function Schedule(props: { id: string }) {
   const r = getRoutine(props.id)!;
@@ -54,10 +53,10 @@ export default function Schedule(props: { id: string }) {
   return (
     <div style={themeVars(r)}>
       <div class="navbar">
-        <button class="back" onClick={() => nav('r', r.id)}>‹ {r.name}</button>
+        <button class="back" aria-label={t('common.back')} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
       </div>
-      <h1 class="large-title">Schedule</h1>
-      <p class="dim">Adjust days and times — then export the calendar. Events link straight into your session.</p>
+      <h1 class="large-title">{t('sched.title')}</h1>
+      <p class="dim">{t('sched.sub')}</p>
 
       <For each={slots()}>
         {(slot, i) => (
@@ -69,12 +68,12 @@ export default function Schedule(props: { id: string }) {
                   <div
                     class={'day tappable' + (slot.days.includes(d) ? ' selected' : '')}
                     onClick={() => toggleDay(i(), d)}
-                  >{DAY_LABELS[di()]}</div>
+                  >{dayLabels()[di()]}</div>
                 )}
               </For>
             </div>
             <div class="row">
-              <span class="caption">Reminder time</span>
+              <span class="caption">{t('sched.reminderTime')}</span>
               <input type="time" value={slot.time} onChange={(e) => setTime(i(), e.currentTarget.value)} />
             </div>
           </div>
@@ -83,17 +82,14 @@ export default function Schedule(props: { id: string }) {
 
       <div class="card">
         <div class="row">
-          <span class="caption">Session length (min)</span>
+          <span class="caption">{t('sched.sessionLen')}</span>
           <input type="number" min="5" max="90" value={mins()} onInput={(e) => { const v = parseInt(e.currentTarget.value) || r.schedule.sessionMin[0]; setMins(v); persist(slots(), v); }} style={{ width: '90px' }} />
         </div>
       </div>
 
-      <button class="btn" onClick={exportICS}>Export calendar (.ics)</button>
-      <p class="caption center">
-        Imports into Apple Calendar / Google Calendar. Each event carries a link that opens this app
-        on the right session, plus a 10-minute alarm and a {r.assessment.retestWeeks}-week retest reminder.
-      </p>
-      {exported() && <p class="caption center" style={{ color: 'var(--accent)' }}>Reminders set ✓ — re-export anytime after changes.</p>}
+      <button class="btn" onClick={exportICS}>{t('sched.export')}</button>
+      <p class="caption center">{t('sched.explain', { n: r.assessment.retestWeeks })}</p>
+      {exported() && <p class="caption center" style={{ color: 'var(--accent)' }}>{t('sched.done')}</p>}
     </div>
   );
 }

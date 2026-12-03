@@ -18,7 +18,8 @@ export interface Exercise {
   cues: string[];
   dose: Dose;
   ladder?: string[];
-  animation?: string;          // asset key
+  animation?: string;          // glyph key, or 'icon:<lucide-name>'
+  image?: string;              // data:image/(png|jpeg|webp|gif);base64,... (mutually exclusive with animation)
   variants?: string[];         // e.g. pull-up / push-up / squat
 }
 
@@ -33,7 +34,7 @@ export interface Descriptor {
   name: string; tagline: string;
   source?: { video?: string };
   theme: Theme;
-  assessment: { test: string; testName: string; instructions: string[]; tiers: Tier[]; retestWeeks: number };
+  assessment: { test: string; testName: string; instructions: string[]; tiers: Tier[]; retestWeeks: number; startLabel?: string; stopLabel?: string };
   phases: Phase[];
   schedule: { slots: Slot[]; sessionMin: [number, number] };
   safety: { checkIn: { id: string; label: string; tone: 'ok' | 'warn' | 'stop' }[]; deload: { weeks: number; note: string } };

@@ -12,6 +12,8 @@
   "assessment": {
     "test": "dead-hang",
     "testName": "Dead Hang",
+    "startLabel": "Feet off the ground — start",
+    "stopLabel": "Feet down — stop",
     "instructions": [
       "Grab a pull-up bar with both hands",
       "Lift your feet off the ground, arms straight",
