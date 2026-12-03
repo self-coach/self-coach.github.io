@@ -3,6 +3,7 @@ import { catalogRoutines } from '../lib/descriptor';
 import { addMyRoutine, isMyRoutine } from '../lib/myRoutines';
 import { nav } from '../lib/router';
 import { t, currentLang } from '../lib/i18n';
+import RoutineDot from './RoutineDot';
 import type { Descriptor } from '../lib/types';
 
 export default function Catalog() {
@@ -38,8 +39,7 @@ export default function Catalog() {
           const added = () => { version(); return isMyRoutine(r.id); }; // version() FIRST — no short-circuit
           return (
           <div class="card routine-card" style={{ '--accent': r.theme.accent } as any}>
-            <div class="routine-dot" style={{ background: r.theme.accent, color: '#111' }}
-              onClick={() => nav('r', r.id)}>{r.name.charAt(0)}</div>
+            <RoutineDot r={r} onClick={() => nav('r', r.id)} />
             <div style={{ 'min-width': 0, flex: 1 }} onClick={() => nav('r', r.id)}>
               <div class="headline">{r.name}</div>
               <div class="caption">{r.tagline}</div>

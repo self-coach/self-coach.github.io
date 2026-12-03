@@ -51,6 +51,7 @@ for (const m of manifest) {
   if (d.id !== m.id) err(file, 'id "' + d.id + '" must equal folder/manifest id "' + m.id + '"');
   if (!Number.isInteger(d.version)) err(file, 'version must be an integer');
   if (!isStr(d.name)) err(file, 'name required');
+  if (d.icon !== undefined && !ICON_NAMES.includes(d.icon)) err(file, 'icon must be a catalog icon name (see src/data/icons.json)');
   if (!isStr(d.tagline) || d.tagline.length > 80) err(file, 'tagline required (<= 80 chars)');
 
   const t = d.theme ?? {};

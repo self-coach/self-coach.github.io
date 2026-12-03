@@ -21,6 +21,7 @@ export function validateDescriptor(d: any): string[] {
   if (!KEBAB.test(d.id ?? '')) e.push('id must be kebab-case');
   if (!Number.isInteger(d.version)) e.push('version must be an integer');
   if (!isStr(d.name)) e.push('name required');
+  if (d.icon !== undefined && !ICON_NAMES.includes(d.icon)) e.push('icon must be a catalog icon name (see src/data/icons.json)');
   if (!isStr(d.tagline) || d.tagline.length > 80) e.push('tagline required (<= 80 chars)');
 
   const t = d.theme ?? {};

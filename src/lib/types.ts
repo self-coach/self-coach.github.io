@@ -32,6 +32,7 @@ export interface Tier { max: number; label: string; level: number; }
 export interface Descriptor {
   id: string; version: number;
   name: string; tagline: string;
+  icon?: string;               // lucide icon name for the routine's card visual
   source?: { video?: string };
   theme: Theme;
   assessment: { test: string; testName: string; instructions: string[]; tiers: Tier[]; retestWeeks: number; startLabel?: string; stopLabel?: string };

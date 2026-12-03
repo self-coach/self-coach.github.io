@@ -8,6 +8,7 @@ import { exportRoutine, exportAllRoutines, importRoutinesFile } from '../lib/rou
 import { deleteCustomRoutine } from '../lib/customRoutines';
 import { isMyRoutine, removeMyRoutine } from '../lib/myRoutines';
 import { t, langPref, setLang, currentLang } from '../lib/i18n';
+import RoutineDot from './RoutineDot';
 import type { Descriptor } from '../lib/types';
 
 export default function Menu() {
@@ -79,9 +80,7 @@ export default function Menu() {
           return (
             <div class="card tappable routine-card" style={{ '--accent': r.theme.accent } as any}
               onClick={() => nav('r', r.id)}>
-              <div class="routine-dot" style={{ background: r.theme.accent, color: '#111' }}>
-                {r.name.charAt(0)}
-              </div>
+              <RoutineDot r={r} />
               <div style={{ 'min-width': 0 }}>
                 <div class="headline">{r.name}</div>
                 <Show when={meta().started}

@@ -172,6 +172,7 @@ https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/
 | id | string | must equal the folder name |
 | version | int | start at 1 |
 | name / tagline | string | short; tagline <= 60 chars |
+| icon | string? | lucide icon name (from the icons.json catalog) used as the routine's card visual in menu/catalog — pick one that captures the routine (e.g. moon-star for sleep, dumbbell for strength). Falls back to the first icon:* exercise, then the initial. |
 | source.video / source.blog | string? | origin content URL (video or article) if any |
 | theme | object | 8 colors, hex `#rrggbb`: bg, surface, accent, accentDim, danger, hint, text, textDim |
 | assessment.test / testName | string | kebab id / display name |

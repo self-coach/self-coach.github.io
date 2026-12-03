@@ -196,5 +196,6 @@
         "Persistent symptoms (palpitations, chest pain, shortness of breath): see a doctor"
       ]
     }
-  }
+  },
+  "icon": "moon-star"
 }
