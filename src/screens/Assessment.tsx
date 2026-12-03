@@ -2,14 +2,19 @@ import { For, Show, createSignal, onCleanup } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
 import { loadState, saveState, todayISO } from '../lib/store';
 import { nav } from '../lib/router';
-import { themeVars } from './RoutineHome';
+import { themeVars, slotsFor } from './RoutineHome';
+
+const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
 export default function Assessment(props: { id: string }) {
   const r = getRoutine(props.id)!;
   const [running, setRunning] = createSignal(false);
   const [tenths, setTenths] = createSignal(0);
+  const [phase, setPhase] = createSignal<'idle' | 'building' | 'revealed'>('idle');
   const [result, setResult] = createSignal<number | null>(null);
   let iv: number | undefined;
+  let buildTimeout: number | undefined;
 
   function start() {
     setResult(null);
@@ -28,10 +33,21 @@ export default function Assessment(props: { id: string }) {
     st.hangBest = Math.max(st.hangBest ?? 0, secs);
     st.lastRetest = todayISO();
     saveState(r.id, st);
+    setPhase('building');
+    buildTimeout = window.setTimeout(() => setPhase('revealed'), 1600);
   }
-  onCleanup(() => window.clearInterval(iv));
+  onCleanup(() => { window.clearInterval(iv); window.clearTimeout(buildTimeout); });
 
   const tierOf = (secs: number) => r.assessment.tiers.find(t => secs < t.max);
+  const weekPreview = () => {
+    const st = loadState(r.id);
+    return slotsFor(r, st).map(s => s.days);
+  };
+  const marksFor = (d: string) => {
+    const st = loadState(r.id);
+    return slotsFor(r, st).filter(s => s.days.includes(d))
+      .map(s => s.phases.map(pid => (r.phases.find(p => p.id === pid)?.name ?? pid)[0]).join('')).join('·');
+  };
 
   return (
     <div style={themeVars(r)}>
@@ -40,7 +56,7 @@ export default function Assessment(props: { id: string }) {
       </div>
       <h1 class="large-title">{r.assessment.testName} test</h1>
 
-      <Show when={result() === null}>
+      <Show when={phase() === 'idle'}>
         <div class="card">
           <For each={r.assessment.instructions}>{(i) => <p class="caption" style={{ margin: '6px 0' }}>• {i}</p>}</For>
         </div>
@@ -52,14 +68,33 @@ export default function Assessment(props: { id: string }) {
         </Show>
       </Show>
 
-      <Show when={result() !== null}>
-        <div class="big-emoji">💪</div>
-        <div class="timer running">{result()}s</div>
+      <Show when={phase() === 'building'}>
+        <div class="building">
+          <div class="pulse" />
+          <p class="dim">Building your plan…</p>
+        </div>
+      </Show>
+
+      <Show when={phase() === 'revealed' && result() !== null}>
+        <div class="timer running" style={{ 'font-size': '64px' }}>{result()}s</div>
         <div class="card center">
           <div class="headline" style={{ color: 'var(--accent)' }}>{tierOf(result()!)?.label}</div>
-          <p class="caption">Level {tierOf(result()!)?.level} — your sessions are tuned to this. Retest every {r.assessment.retestWeeks} weeks and watch the clock climb.</p>
+          <p class="caption">Level {tierOf(result()!)?.level} — every session is tuned to this.</p>
         </div>
-        <button class="btn" onClick={() => nav('r', r.id)}>Back to program</button>
+        <h2 class="title2">Your week</h2>
+        <div class="week">
+          <For each={WEEKDAYS}>
+            {(d, i) => (
+              <div class={'day' + (marksFor(d) ? '' : '')}>
+                {DAY_LABELS[i()]}
+                <span class="mark">{marksFor(d) || '·'}</span>
+              </div>
+            )}
+          </For>
+        </div>
+        <p class="caption center">Retest every {r.assessment.retestWeeks} weeks and watch the clock climb.</p>
+        <button class="btn" onClick={() => nav('r', r.id, 'schedule')}>Set reminders</button>
+        <button class="btn ghost" onClick={() => nav('r', r.id)}>Back to program</button>
       </Show>
     </div>
   );

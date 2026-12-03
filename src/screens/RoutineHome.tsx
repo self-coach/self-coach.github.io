@@ -1,10 +1,11 @@
 import { For, Show, createMemo, createSignal } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
-import { loadState, todayISO, todayWeekday, WEEKDAYS } from '../lib/store';
+import { loadState, todayISO, todayWeekday, WEEKDAYS, computeStreak, doneDaysThisWeek, isoWeekKey } from '../lib/store';
 import { nav } from '../lib/router';
 import type { Descriptor } from '../lib/types';
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const DAY_FULL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
 export function themeVars(r: Descriptor) {
   const t = r.theme;
@@ -23,6 +24,22 @@ export function slotsFor(r: Descriptor, st: ReturnType<typeof loadState>) {
   }));
 }
 
+function WeekRing(props: { done: number; planned: number }) {
+  const R = 26, C = 2 * Math.PI * R;
+  const frac = () => props.planned > 0 ? Math.min(1, props.done / props.planned) : 0;
+  return (
+    <div class="ring-wrap">
+      <svg width="64" height="64">
+        <circle cx="32" cy="32" r={R} fill="none" stroke="color-mix(in srgb, var(--text-dim) 25%, transparent)" stroke-width="6" />
+        <circle cx="32" cy="32" r={R} fill="none" stroke="var(--accent)" stroke-width="6"
+          stroke-linecap="round" stroke-dasharray={String(C)} stroke-dashoffset={String(C * (1 - frac()))}
+          style={{ transition: 'stroke-dashoffset .6s ease' }} />
+      </svg>
+      <div class="ring-label">{props.done}/{props.planned}</div>
+    </div>
+  );
+}
+
 export default function RoutineHome(props: { id: string }) {
   const r = getRoutine(props.id)!;
   const [st] = createSignal(loadState(r.id));
@@ -31,6 +48,7 @@ export default function RoutineHome(props: { id: string }) {
   const todayPhases = createMemo(() =>
     slots().filter(s => s.days.includes(today)).flatMap(s => s.phases)
   );
+  const todayTime = createMemo(() => slots().find(s => s.days.includes(today))?.time ?? '18:00');
   const tier = createMemo(() =>
     st().level === null ? null : r.assessment.tiers.find(t => t.level === st().level)
   );
@@ -38,11 +56,31 @@ export default function RoutineHome(props: { id: string }) {
     if (!st().lastRetest) return null;
     const due = new Date(st().lastRetest!);
     due.setDate(due.getDate() + r.assessment.retestWeeks * 7);
-    const days = Math.ceil((due.getTime() - Date.now()) / 86400000);
-    return days;
+    return Math.ceil((due.getTime() - Date.now()) / 86400000);
   });
   const deload = createMemo(() => st().deloadUntil && st().deloadUntil! >= todayISO());
   const phaseName = (pid: string) => r.phases.find(p => p.id === pid)?.name ?? pid;
+  const streak = createMemo(() => computeStreak(st()));
+  const plannedDays = createMemo(() => new Set(slots().flatMap(s => s.days)).size);
+  const doneThisWeek = createMemo(() => {
+    const planned = new Set(slots().flatMap(s => s.days));
+    return new Set(doneDaysThisWeek(st()).filter(d => planned.has(d))).size;
+  });
+  const doneToday = createMemo(() => (st().completed[todayISO()]?.length ?? 0) > 0);
+
+  const nextSession = createMemo(() => {
+    const startIdx = WEEKDAYS.indexOf(today);
+    for (let off = 1; off <= 7; off++) {
+      const d = WEEKDAYS[(startIdx + off) % 7];
+      const sl = slots().filter(s => s.days.includes(d));
+      if (sl.length) {
+        const names = sl.flatMap(s => s.phases).map(phaseName).join(' + ');
+        const when = off === 1 ? 'Tomorrow' : DAY_FULL[(startIdx + off) % 7];
+        return when + ' · ' + names + ' · ' + sl[0].time;
+      }
+    }
+    return null;
+  });
 
   return (
     <div style={themeVars(r)}>
@@ -55,47 +93,79 @@ export default function RoutineHome(props: { id: string }) {
       <Show when={deload()}>
         <div class="card" style={{ border: '1px solid var(--danger)' }}>
           <div class="headline" style={{ color: '#ff6b5e' }}>Deload week</div>
-          <p class="caption">{r.safety.deload.note} (until {st().deloadUntil})</p>
+          <p class="caption">{r.safety.deload.note} (until {st().deloadUntil}) — your streak is frozen, not broken.</p>
         </div>
       </Show>
 
       <Show
         when={st().level !== null}
         fallback={
-          <div class="card">
+          <div class="card hero">
             <div class="headline">First: the {r.assessment.testName} test</div>
-            <p class="caption">60 seconds to find your level. Everything adapts to it.</p>
+            <p class="caption">60 seconds to find your level. Your whole plan adapts to it.</p>
             <button class="btn" onClick={() => nav('r', r.id, 'assess')}>Take the test</button>
           </div>
         }
       >
+        <Show
+          when={todayPhases().length > 0}
+          fallback={
+            <div class="card hero">
+              <div class="caption">Today</div>
+              <div class="headline">Rest day</div>
+              <p class="caption">Tendons rebuild on rest days.{nextSession() ? ' ' + nextSession() + '.' : ''}</p>
+              <div class="hero-meta">
+                <WeekRing done={doneThisWeek()} planned={plannedDays()} />
+                <div>
+                  <div class={'streak' + (streak() > 0 ? ' lit' : '') + (streak() >= 4 ? ' gold' : '')}>
+                    <span class="flame">🔥</span> {streak()} week{streak() === 1 ? '' : 's'}
+                  </div>
+                  <div class="caption">consistency streak</div>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <div class="card hero">
+            <div class="caption">Today · {todayTime()}</div>
+            <div class="headline">{todayPhases().map(phaseName).join(' + ')}</div>
+            <div class="hero-meta">
+              <WeekRing done={doneThisWeek()} planned={plannedDays()} />
+              <div>
+                <div class={'streak' + (streak() > 0 ? ' lit' : '') + (streak() >= 4 ? ' gold' : '')}>
+                  <span class="flame">🔥</span> {streak()} week{streak() === 1 ? '' : 's'}
+                </div>
+                <div class="caption">{r.schedule.sessionMin[0]}–{r.schedule.sessionMin[1]} min session</div>
+              </div>
+            </div>
+            <Show
+              when={!doneToday()}
+              fallback={<>
+                <button class="btn" disabled>Done today ✓</button>
+                <div class="quiet" style={{ 'text-align': 'center' }}>
+                  <button class="btn ghost" style={{ width: 'auto', display: 'inline-block' }}
+                    onClick={() => nav('r', r.id, 'session', 'today')}>Train again</button>
+                </div>
+              </>}
+            >
+              <button class="btn" onClick={() => nav('r', r.id, 'session', 'today')}>Start session</button>
+            </Show>
+          </div>
+        </Show>
+
         <div class="card">
           <div class="row">
             <div>
               <div class="headline">{tier()?.label}</div>
               <div class="caption">Best hang: {st().hangBest}s · level {st().level}</div>
             </div>
-            <div>
-              <Show when={retestDue() !== null}>
-                <span class={'pill ' + (retestDue()! <= 0 ? 'warn' : 'accent')}>
-                  {retestDue()! <= 0 ? 'Retest due!' : 'Retest in ' + retestDue() + 'd'}
-                </span>
-              </Show>
-            </div>
+            <Show when={retestDue() !== null}>
+              <span class={'pill ' + (retestDue()! <= 0 ? 'warn' : 'accent')}>
+                {retestDue()! <= 0 ? 'Retest due!' : 'Retest in ' + retestDue() + 'd'}
+              </span>
+            </Show>
           </div>
           <button class="btn ghost" onClick={() => nav('r', r.id, 'assess')}>Retake the test</button>
-        </div>
-      </Show>
-
-      <h2 class="title2">Today</h2>
-      <Show
-        when={todayPhases().length > 0}
-        fallback={<div class="card"><div class="headline">Rest day</div><p class="caption">Tendons rebuild on rest days. Sleep well.</p></div>}
-      >
-        <div class="card">
-          <div class="headline">{todayPhases().map(phaseName).join(' + ')}</div>
-          <p class="caption">{r.schedule.sessionMin[0]}–{r.schedule.sessionMin[1]} min · {st().completed[todayISO()]?.length ? 'Done today ✓' : 'Not done yet'}</p>
-          <button class="btn" onClick={() => nav('r', r.id, 'session', 'today')}>Start session</button>
         </div>
       </Show>
 
@@ -103,8 +173,8 @@ export default function RoutineHome(props: { id: string }) {
       <div class="week">
         <For each={WEEKDAYS}>
           {(d, i) => {
-            const daySlots = () => slots().filter(s => s.days.includes(d));
-            const marks = () => daySlots().map(s => s.phases.map(p => phaseName(p)[0]).join('')).join('·');
+            const marks = () => slots().filter(s => s.days.includes(d))
+              .map(s => s.phases.map(p => phaseName(p)[0]).join('')).join('·');
             return (
               <div class={'day' + (d === today ? ' today' : '')}>
                 {DAY_LABELS[i()]}
