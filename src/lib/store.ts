@@ -42,6 +42,11 @@ export function saveState(id: string, s: RoutineState) {
   localStorage.setItem(key(id), JSON.stringify(s));
 }
 
+/** Wipe all progress for a routine (level, history, streak, schedule) — keeps the routine itself. */
+export function resetState(id: string) {
+  localStorage.removeItem(key(id));
+}
+
 export const todayISO = () => new Date().toISOString().slice(0, 10);
 
 export const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];

@@ -1,6 +1,6 @@
 import { For, Show, createSignal } from 'solid-js';
 import { listRoutines, isCustomRoutine } from '../lib/descriptor';
-import { loadState, computeStreak } from '../lib/store';
+import { loadState, computeStreak, resetState } from '../lib/store';
 import { nav } from '../lib/router';
 import { canPromptInstall, isInstalled, isIOS, promptInstall } from '../lib/install';
 import { shareOrCopy, appShareUrl, routineShareUrl } from '../lib/share';
@@ -13,6 +13,8 @@ export default function Menu() {
   const [routines, setRoutines] = createSignal<Descriptor[]>(listRoutines());
   const [toast, setToast] = createSignal<string | null>(null);
   const [sheetFor, setSheetFor] = createSignal<Descriptor | null>(null);
+  const [confirmReset, setConfirmReset] = createSignal(false);
+  const [version, setVersion] = createSignal(0);
   const [installState, setInstallState] = createSignal<'idle' | 'done'>('idle');
   let fileInput: HTMLInputElement | undefined;
   let toastTimer: number | undefined;
@@ -44,6 +46,7 @@ export default function Menu() {
   }
 
   function cardMeta(r: Descriptor) {
+    version(); // re-read state after reset
     const st = loadState(r.id);
     const tier = st.level !== null ? r.assessment.tiers.find(x => x.level === st.level) : null;
     return { tier, streak: computeStreak(st), started: st.level !== null };
@@ -83,7 +86,7 @@ export default function Menu() {
                 </Show>
               </div>
               <button class="card-more" aria-label={r.name}
-                onClick={(e) => { e.stopPropagation(); setSheetFor(r); }}>⋯</button>
+                onClick={(e) => { e.stopPropagation(); setConfirmReset(false); setSheetFor(r); }}>⋯</button>
             </div>
           );
         }}
@@ -156,6 +159,7 @@ export default function Menu() {
           <>
             <div class="sheet-overlay" onClick={() => setSheetFor(null)} />
             <div class="sheet" role="dialog" aria-label={r().name}>
+              <Show when={confirmReset()} fallback={<>
               <div class="sheet-group">
                 <div class="sheet-title">{r().name}</div>
                 <button class="sheet-btn" onClick={async () => {
@@ -168,6 +172,7 @@ export default function Menu() {
                   setSheetFor(null);
                   showToast(t('toast.exported', { id: r().id }));
                 }}>{t('sheet.export')}</button>
+                <button class="sheet-btn danger" onClick={() => setConfirmReset(true)}>{t('sheet.reset')}</button>
                 <Show when={isCustomRoutine(r().id)}>
                   <button class="sheet-btn danger" onClick={() => {
                     deleteCustomRoutine(r().id);
@@ -180,6 +185,22 @@ export default function Menu() {
               <div class="sheet-group">
                 <button class="sheet-btn" onClick={() => setSheetFor(null)}>{t('sheet.cancel')}</button>
               </div>
+              </>}>
+              <div class="sheet-group">
+                <div class="sheet-title">{t('sheet.resetTitle', { name: r().name })}</div>
+                <div class="sheet-title" style={{ 'padding-top': 0 }}>{t('sheet.resetWarn')}</div>
+                <button class="sheet-btn danger" style={{ 'font-weight': '700' }} onClick={() => {
+                  resetState(r().id);
+                  setVersion(v => v + 1);
+                  setSheetFor(null);
+                  setConfirmReset(false);
+                  showToast(t('toast.reset'));
+                }}>{t('sheet.resetBtn')}</button>
+              </div>
+              <div class="sheet-group">
+                <button class="sheet-btn" onClick={() => setConfirmReset(false)}>{t('sheet.cancel')}</button>
+              </div>
+              </Show>
             </div>
           </>
         )}
