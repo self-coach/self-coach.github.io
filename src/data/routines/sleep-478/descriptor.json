@@ -43,7 +43,9 @@
         "level": 0
       }
     ],
-    "retestWeeks": 4
+    "retestWeeks": 4,
+    "mode": "manual",
+    "unit": "min"
   },
   "phases": [
     {
@@ -62,15 +64,25 @@
           ],
           "dose": {
             "type": "time",
-            "sec": [
-              19,
-              20
-            ],
             "rounds": [
               4,
               8
             ],
-            "restSec": 2
+            "restSec": 2,
+            "pace": [
+              {
+                "label": "Inspire",
+                "sec": 4
+              },
+              {
+                "label": "Retiens",
+                "sec": 7
+              },
+              {
+                "label": "Expire",
+                "sec": 8
+              }
+            ]
           },
           "ladder": [
             "Commence par 4 cycles",
@@ -177,6 +189,11 @@
                 "4-7-8",
                 "4-4-8 if holding 7s is uncomfortable",
                 "4-8 with no hold"
+              ],
+              "pace": [
+                "Inhale",
+                "Hold",
+                "Exhale"
               ]
             }
           }

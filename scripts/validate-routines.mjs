@@ -64,6 +64,8 @@ for (const m of manifest) {
   if (!isStr(a.testName)) err(file, 'assessment.testName required');
   if (!Array.isArray(a.instructions) || a.instructions.length < 1) err(file, 'assessment.instructions needs >= 1 line');
   if (!Number.isInteger(a.retestWeeks) || a.retestWeeks < 1) err(file, 'assessment.retestWeeks must be a positive int');
+  if (a.mode !== undefined && !['timer', 'manual'].includes(a.mode)) err(file, 'assessment.mode must be timer or manual');
+  if (a.unit !== undefined && !isStr(a.unit)) err(file, 'assessment.unit must be a string');
   if (!Array.isArray(a.tiers) || a.tiers.length < 2) err(file, 'assessment.tiers needs >= 2 tiers');
   else {
     let prev = -Infinity;
@@ -90,8 +92,14 @@ for (const m of manifest) {
       if (!Array.isArray(ex.cues) || ex.cues.length < 1) err(file, at + ': needs >= 1 cue');
       const dose = ex.dose ?? {};
       if (dose.type === 'time') {
-        if (!isRange(dose.sec)) err(file, at + ': dose.sec must be [lo,hi]');
+        if (!isRange(dose.sec) && !(Array.isArray(dose.pace) && dose.pace.length)) err(file, at + ': dose needs sec [lo,hi] or a pace');
+        if (dose.sec !== undefined && !isRange(dose.sec)) err(file, at + ': dose.sec must be [lo,hi]');
         if (!(isNum(dose.rounds) || isRange(dose.rounds))) err(file, at + ': dose.rounds must be n or [lo,hi]');
+        if (dose.pace !== undefined) {
+          if (!Array.isArray(dose.pace) || !dose.pace.length) err(file, at + ': dose.pace must be a non-empty array');
+          else for (const p of dose.pace)
+            if (!isStr(p.label) || !isNum(p.sec) || p.sec <= 0) err(file, at + ': pace entries need label + sec > 0');
+        }
       } else if (dose.type === 'reps') {
         if (!isNum(dose.sets)) err(file, at + ': dose.sets required');
         if (!isRange(dose.reps)) err(file, at + ': dose.reps must be [lo,hi]');

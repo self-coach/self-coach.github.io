@@ -133,6 +133,13 @@ pose). Set `"image"` instead of `"animation"` (they are mutually exclusive):
 
 Always tell the user which tier you used per exercise and why.
 
+**Countdown rule (MANDATORY):** every timed exercise must be a finite countdown that
+ENDS WITH A SIGNAL (the app vibrates and flashes at the end of every work round and
+rest). Never write open-ended doses ("hold as long as possible", "breathe for a
+while") — always bound them (sec or pace+rounds). For rhythmic work, always add a
+pace so the app guides each phase; leaving the user to count seconds in their head
+is a design failure.
+
 ## Format discipline — zero-error policy (MANDATORY, both paths)
 
 A rejected import or a failing PR check wastes the user's trust. Follow this exactly:
@@ -179,11 +186,14 @@ https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/
 | assessment.instructions | string[] | 3-5 short lines |
 | assessment.tiers | array | [{max:int seconds-or-reps, label, level:0..3}] ascending max, last max = 9999 |
 | assessment.retestWeeks | int | usually 4 |
+| assessment.mode | 'timer' \| 'manual'? | DEFAULT timer. **Choose by asking: can the user tap "stop" at the exact moment the measurement ends?** timer = only for live, in-app measurements the user performs and stops (dead hang, plank, wall sit). manual = the number is measured OUTSIDE the app or is a self-rating: sleep latency (the user is ASLEEP — they cannot stop a timer!), morning energy 0-10, stress 0-10, resting pulse counted at the wrist, weigh-ins, 1RM. With manual, the app shows instructions + a number input; tiers must match the ENTERED value's scale. |
+| assessment.unit | string? | manual mode: unit shown next to the input ('min', '/10', 'bpm', 'kg') |
 | assessment.startLabel / stopLabel | string? | timer button labels matching the test (e.g. "Feet off the ground — start" / "Feet down — stop" for a hang; "Close your eyes — start" / "I fell asleep — stop" for a sleep test). ALWAYS set these to fit the test — the app chrome auto-localizes but these are yours. |
 | phases[] | array | {id, name, blurb, exercises[]} |
 | exercise.id / name | string | kebab id / display name |
 | exercise.cues | string[] | 2-4 imperative coaching cues |
-| exercise.dose.type=time | object | sec:[lo,hi], rounds: n or [lo,hi], restSec |
+| exercise.dose.type=time | object | sec:[lo,hi] OR pace (below), rounds: n or [lo,hi], restSec |
+| exercise.dose.pace | array? | guided phases per round: [{label, sec}]. The app shows the current phase, counts it down and VIBRATES at every transition. Use it for ANY rhythmic exercise (breathing 4-7-8, box breathing, tempo holds) so the user never counts in their head. With pace + rounds, each round = one pass through the phases (sec not needed). With pace + sec, the phases loop inside the total countdown. |
 | exercise.dose.type=reps | object | sets, reps:[lo,hi], downSec?, restSec |
 | exercise.ladder | string[]? | progression steps, easy -> hard |
 | exercise.variants | string[]? | user picks one (e.g. Pull-up / Push-up / Squat) |

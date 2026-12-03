@@ -117,6 +117,10 @@ body {
 .counter button { width: 56px; height: 56px; border-radius: 50%; border: 0; font-size: 26px; cursor: pointer;
   background: var(--surface2); color: var(--text); }
 .counter .val { font-size: 44px; font-weight: 300; min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+.manual-input { width: 110px; background: var(--surface2); border: 1px solid var(--sep); color: var(--text);
+  border-radius: 14px; font-size: 44px; font-weight: 300; text-align: center; font-family: inherit;
+  font-variant-numeric: tabular-nums; padding: 4px 0; -moz-appearance: textfield; }
+.manual-input::-webkit-inner-spin-button, .manual-input::-webkit-outer-spin-button { -webkit-appearance: none; }
 
 /* Segmented-ish rows */
 .row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--sep); }
@@ -172,6 +176,12 @@ input[type="time"], input[type="number"] {
 .building .pulse { width: 54px; height: 54px; margin: 0 auto 18px; border-radius: 50%;
   border: 3px solid var(--accent); animation: building-pulse 1.1s ease-in-out infinite; }
 @keyframes building-pulse { 0%,100% { transform: scale(1); opacity: .55; } 50% { transform: scale(1.18); opacity: 1; } }
+
+/* pace guidance + end-of-countdown flash */
+.t-phase { font-size: 19px; font-weight: 700; color: var(--accent); margin-top: 4px; }
+.flash-end .timer-xl .num { animation: flash-pop .45s ease; }
+@keyframes flash-pop { 0% { transform: scale(1); } 30% { transform: scale(1.12); color: var(--accent); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .flash-end .timer-xl .num { animation: none; } }
 
 /* contextual tips (TipKit-style) */
 .tip { display: flex; align-items: flex-start; gap: 10px; background: color-mix(in srgb, var(--hint) 14%, var(--surface));

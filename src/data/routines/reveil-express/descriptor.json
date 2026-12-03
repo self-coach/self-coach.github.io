@@ -43,7 +43,9 @@
         "level": 3
       }
     ],
-    "retestWeeks": 4
+    "retestWeeks": 4,
+    "mode": "manual",
+    "unit": "/10"
   },
   "phases": [
     {

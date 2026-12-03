@@ -19,6 +19,9 @@ export default function Assessment(props: { id: string }) {
   const startLabel = () => r.assessment.startLabel ?? t('assess.start');
   const stopLabel = () => r.assessment.stopLabel ?? t('assess.stop');
 
+  const isManual = r.assessment.mode === 'manual';
+  const [manualVal, setManualVal] = createSignal(0);
+
   function start() {
     setResult(null);
     setTenths(0);
@@ -28,7 +31,9 @@ export default function Assessment(props: { id: string }) {
   function stop() {
     window.clearInterval(iv);
     setRunning(false);
-    const secs = Math.round(tenths() / 10);
+    finish(Math.round(tenths() / 10));
+  }
+  function finish(secs: number) {
     setResult(secs);
     const st = loadState(r.id);
     const tier = r.assessment.tiers.find(x => secs < x.max) ?? r.assessment.tiers[r.assessment.tiers.length - 1];
@@ -43,19 +48,6 @@ export default function Assessment(props: { id: string }) {
   onCleanup(() => { window.clearInterval(iv); window.clearTimeout(buildTimeout); });
 
   const tierOf = (secs: number) => r.assessment.tiers.find(x => secs < x.max);
-  const JTBD = [
-    { id: 'joints', label: () => t('jtbd.optJoints') },
-    { id: 'grip', label: () => t('jtbd.optGrip') },
-    { id: 'injury', label: () => t('jtbd.optInjury') },
-    { id: 'curious', label: () => t('jtbd.optCurious') },
-  ];
-  const [jtbd, setJtbd] = createSignal<string | null>(loadState(r.id).jtbd);
-  function pickJtbd(id: string) {
-    setJtbd(id);
-    const st = loadState(r.id);
-    st.jtbd = id;
-    saveState(r.id, st);
-  }
   const marksFor = (d: string) => {
     const st = loadState(r.id);
     return slotsFor(r, st).filter(s => s.days.includes(d))
@@ -73,11 +65,29 @@ export default function Assessment(props: { id: string }) {
         <div class="card">
           <For each={r.assessment.instructions}>{(i) => <p class="caption" style={{ margin: '6px 0' }}>• {i}</p>}</For>
         </div>
-        <div class={'timer' + (running() ? ' running' : '')}>
-          {(tenths() / 10).toFixed(1)}s
-        </div>
-        <Show when={!running()} fallback={<button class="btn danger" onClick={stop}>{stopLabel()}</button>}>
-          <button class="btn" onClick={start}>{startLabel()}</button>
+        <Show when={!isManual} fallback={
+          <>
+            <p class="caption center">{t('assess.yourResult')}{r.assessment.unit ? ' (' + r.assessment.unit + ')' : ''}</p>
+            <div class="counter">
+              <button aria-label={t('assess.less')} onClick={() => setManualVal(v => Math.max(0, v - 1))}>−</button>
+              <input
+                class="manual-input"
+                type="number" inputmode="numeric" min="0"
+                value={manualVal()}
+                aria-label={t('assess.yourResult')}
+                onInput={(e) => setManualVal(Math.max(0, parseInt(e.currentTarget.value) || 0))}
+              />
+              <button aria-label={t('assess.more')} onClick={() => setManualVal(v => v + 1)}>+</button>
+            </div>
+            <button class="btn" onClick={() => finish(manualVal())}>{t('assess.save')}</button>
+          </>
+        }>
+          <div class={'timer' + (running() ? ' running' : '')}>
+            {(tenths() / 10).toFixed(1)}s
+          </div>
+          <Show when={!running()} fallback={<button class="btn danger" onClick={stop}>{stopLabel()}</button>}>
+            <button class="btn" onClick={start}>{startLabel()}</button>
+          </Show>
         </Show>
       </Show>
 
@@ -106,16 +116,6 @@ export default function Assessment(props: { id: string }) {
           </For>
         </div>
         <p class="caption center">{t('assess.retestNote', { n: r.assessment.retestWeeks })}</p>
-        <h2 class="title2">{t('jtbd.q')} <span class="caption">{t('jtbd.optional')}</span></h2>
-        <div class="chips">
-          <For each={JTBD}>
-            {(j) => (
-              <button class={'chip' + (jtbd() === j.id ? ' selected' : '')} onClick={() => pickJtbd(j.id)}>
-                {j.label()}
-              </button>
-            )}
-          </For>
-        </div>
         <button class="btn" onClick={() => nav('r', r.id, 'schedule')}>{t('assess.setReminders')}</button>
         <button class="btn ghost" onClick={() => nav('r', r.id)}>{t('session.backToProgram')}</button>
       </Show>

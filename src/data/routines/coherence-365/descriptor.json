@@ -43,7 +43,9 @@
         "level": 0
       }
     ],
-    "retestWeeks": 4
+    "retestWeeks": 4,
+    "mode": "manual",
+    "unit": "bpm"
   },
   "phases": [
     {
@@ -67,7 +69,17 @@
               300
             ],
             "rounds": 1,
-            "restSec": 0
+            "restSec": 0,
+            "pace": [
+              {
+                "label": "Inspire",
+                "sec": 5
+              },
+              {
+                "label": "Expire",
+                "sec": 5
+              }
+            ]
           },
           "ladder": [
             "Version express 2-3 min (inspire 4 s, expire 6-8 s)",
@@ -91,7 +103,17 @@
               180
             ],
             "rounds": 1,
-            "restSec": 0
+            "restSec": 0,
+            "pace": [
+              {
+                "label": "Inspire",
+                "sec": 4
+              },
+              {
+                "label": "Expire",
+                "sec": 7
+              }
+            ]
           },
           "animation": "icon:timer"
         }
@@ -183,6 +205,10 @@
                 "Express version 2-3 min (inhale 4s, exhale 6-8s)",
                 "5 minutes",
                 "3 sessions a day for a lasting effect"
+              ],
+              "pace": [
+                "Inhale",
+                "Exhale"
               ]
             },
             "coh-express": {
@@ -191,6 +217,10 @@
                 "Inhale 4 seconds through the nose",
                 "Exhale 6 to 8 seconds, slowly",
                 "The long exhale activates the vagus nerve, slowing the heart"
+              ],
+              "pace": [
+                "Inhale",
+                "Exhale"
               ]
             }
           }

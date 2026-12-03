@@ -43,7 +43,9 @@
         "level": 0
       }
     ],
-    "retestWeeks": 4
+    "retestWeeks": 4,
+    "mode": "manual",
+    "unit": "/10"
   },
   "phases": [
     {
@@ -61,15 +63,25 @@
           ],
           "dose": {
             "type": "time",
-            "sec": [
-              10,
-              15
-            ],
             "rounds": [
               3,
               5
             ],
-            "restSec": 2
+            "restSec": 2,
+            "pace": [
+              {
+                "label": "Inspire",
+                "sec": 3
+              },
+              {
+                "label": "Re-inspire",
+                "sec": 1
+              },
+              {
+                "label": "Expire",
+                "sec": 8
+              }
+            ]
           },
           "animation": "icon:wind"
         },
@@ -84,15 +96,29 @@
           ],
           "dose": {
             "type": "time",
-            "sec": [
-              16,
-              16
-            ],
             "rounds": [
               8,
               15
             ],
-            "restSec": 0
+            "restSec": 0,
+            "pace": [
+              {
+                "label": "Inspire",
+                "sec": 4
+              },
+              {
+                "label": "Retiens",
+                "sec": 4
+              },
+              {
+                "label": "Expire",
+                "sec": 4
+              },
+              {
+                "label": "Poumons vides",
+                "sec": 4
+              }
+            ]
           },
           "animation": "icon:activity"
         }
@@ -178,6 +204,11 @@
                 "Inhale through your nose",
                 "Take a second small sniff on top, without exhaling in between",
                 "Exhale very slowly through your mouth until your lungs are empty"
+              ],
+              "pace": [
+                "Inhale",
+                "Second sniff",
+                "Exhale"
               ]
             },
             "box-breath": {
@@ -187,6 +218,12 @@
                 "Hold for 4 seconds",
                 "Exhale for 4 seconds",
                 "Hold empty for 4 seconds"
+              ],
+              "pace": [
+                "Inhale",
+                "Hold",
+                "Exhale",
+                "Hold empty"
               ]
             }
           }

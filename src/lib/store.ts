@@ -8,7 +8,6 @@ export interface RoutineState {
   deloadUntil: string | null;
   deloadWeeks: string[];               // ISO week keys frozen by deload
   checkIns: Record<string, string>;    // ISO date -> checkIn id
-  jtbd: string | null;                 // what brings the user here
   hangHistory: { d: string; s: number }[]; // assessment history (date, seconds)
   remindersSetAt: string | null;       // ISO date of last .ics export
 }
@@ -17,7 +16,7 @@ const blank = (): RoutineState => ({
   level: null, hangBest: null, lastRetest: null,
   schedule: null, sessionMin: null,
   completed: {}, deloadUntil: null, deloadWeeks: [], checkIns: {},
-  jtbd: null, hangHistory: [], remindersSetAt: null,
+  hangHistory: [], remindersSetAt: null,
 });
 
 // Global (not per-routine) dismissed contextual tips

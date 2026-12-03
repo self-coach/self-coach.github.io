@@ -6,13 +6,22 @@ import { vib } from '../lib/share';
 import { t, dayFull } from '../lib/i18n';
 import { themeVars, slotsFor } from './RoutineHome';
 import Anim from './Anim';
-import type { Descriptor, Exercise } from '../lib/types';
+import type { Descriptor, Exercise, PacePhase } from '../lib/types';
 
 interface Step { phaseId: string; phaseName: string; ex: Exercise; }
+
+function cycleLen(ex: Exercise): number {
+  return (ex.dose.pace ?? []).reduce((a, p) => a + p.sec, 0);
+}
 
 function doseText(ex: Exercise, deload: boolean, level: number): string {
   const d = ex.dose;
   if (d.type === 'time') {
+    if (d.pace?.length && !d.sec) {
+      let rounds = Array.isArray(d.rounds) ? d.rounds[0] : (d.rounds ?? 3);
+      if (deload) rounds = Math.max(1, rounds - 1);
+      return t('session.doseRounds', { s: cycleLen(ex), r: rounds });
+    }
     let [lo, hi] = d.sec!;
     let secs = Math.round(lo + (hi - lo) * Math.min(level, 3) / 3);
     let rounds = Array.isArray(d.rounds) ? d.rounds[0] : (d.rounds ?? 3);
@@ -59,7 +68,7 @@ function nextSessionLabel(r: Descriptor): string | null {
   return null;
 }
 
-function RingTimer(props: { remaining: number; total: number; running: boolean; label?: string }) {
+function RingTimer(props: { remaining: number; total: number; running: boolean; label?: string; phase?: { label: string; left: number } | null }) {
   const R = 104, C = 2 * Math.PI * R;
   const frac = () => props.total > 0 ? props.remaining / props.total : 0;
   return (
@@ -72,7 +81,10 @@ function RingTimer(props: { remaining: number; total: number; running: boolean; 
       </svg>
       <div class="t">
         <div class="num">{props.remaining}</div>
-        <div class="sub">{props.label ?? t('session.seconds')}</div>
+        <Show when={props.phase} fallback={<div class="sub">{props.label ?? t('session.seconds')}</div>}>
+          <div class="t-phase">{props.phase!.label} · {props.phase!.left}s</div>
+          <div class="sub">{props.label}</div>
+        </Show>
       </div>
     </div>
   );
@@ -95,6 +107,10 @@ export default function Session(props: { id: string; day: string }) {
   const [repsDone, setRepsDone] = createSignal(0);
   const [setsDone, setSetsDone] = createSignal(0);
   const [checkedIn, setCheckedIn] = createSignal<string | null>(null);
+  const [paceIdx, setPaceIdx] = createSignal(0);
+  const [flash, setFlash] = createSignal(false);
+  let pacePhases: PacePhase[] | null = null;
+  let paceCycle = 0;
   const [startedAt, setStartedAt] = createSignal<number | null>(null);
   const [roundsDone, setRoundsDone] = createSignal(0);
   const [finalStreak, setFinalStreak] = createSignal(0);
@@ -103,6 +119,7 @@ export default function Session(props: { id: string; day: string }) {
   const step = createMemo(() => steps[idx()]);
 
   function workSecs(ex: Exercise) {
+    if (ex.dose.pace?.length && !ex.dose.sec) return cycleLen(ex);
     const [lo, hi] = ex.dose.sec!;
     let s = Math.round(lo + (hi - lo) * Math.min(level, 3) / 3);
     if (deload) s = Math.max(10, Math.round(s / 2));
@@ -117,28 +134,57 @@ export default function Session(props: { id: string; day: string }) {
 
   function clear() { window.clearInterval(iv); setRunning(false); }
 
-  function startTimer(secs: number, onEnd: () => void) {
+  function signal(pattern: number | number[]) {
+    vib(pattern);
+    setFlash(true);
+    window.setTimeout(() => setFlash(false), 450);
+  }
+
+  function startTimer(secs: number, onEnd: () => void, pace?: PacePhase[] | null) {
     clear();
+    pacePhases = pace?.length ? pace : null;
+    paceCycle = pacePhases ? pacePhases.reduce((a, p) => a + p.sec, 0) : 0;
+    setPaceIdx(0);
     setTotalSec(secs);
     setRemaining(secs);
     setRunning(true);
     setStarted(true);
     iv = window.setInterval(() => {
-      setRemaining(v => {
-        if (v <= 1) { clear(); onEnd(); return 0; }
-        return v - 1;
-      });
+      const next = remaining() - 1;
+      if (next <= 0) { setRemaining(0); clear(); onEnd(); return; }
+      setRemaining(next);
+      if (pacePhases && paceCycle > 0) {
+        const inCycle = (secs - next) % paceCycle;
+        let acc = 0, idx = pacePhases.length - 1;
+        for (let i = 0; i < pacePhases.length; i++) { acc += pacePhases[i].sec; if (inCycle < acc) { idx = i; break; } }
+        if (idx !== paceIdx()) { setPaceIdx(idx); vib(35); }
+      }
     }, 1000);
   }
 
+  const paceNow = createMemo(() => {
+    // Read reactive deps FIRST — an early return before any signal read would
+    // track zero dependencies and cache null forever.
+    const total = totalSec(), rem = remaining(), idx = paceIdx();
+    if (!pacePhases) return null;
+    const inCycle = (total - rem) % paceCycle;
+    let acc = 0, start = 0;
+    for (let i = 0; i < pacePhases.length; i++) {
+      if (i === idx) { start = acc; }
+      acc += pacePhases[i].sec;
+    }
+    const ph = pacePhases[idx];
+    return { label: ph.label, left: Math.max(0, start + ph.sec - inCycle) };
+  });
+
   function beginWork() {
     if (!startedAt()) setStartedAt(Date.now());
-    startTimer(workSecs(step().ex), endWorkRound);
+    startTimer(workSecs(step().ex), endWorkRound, step().ex.dose.pace);
   }
 
   function endWorkRound() {
     clear();
-    vib(40);
+    signal([120, 80, 120]);
     setStarted(false);
     setRoundsDone(n => n + 1);
     const s = step();
@@ -146,7 +192,7 @@ export default function Session(props: { id: string; day: string }) {
     if (round() + 1 >= total) { nextExercise(); return; }
     setRound(round() + 1);
     setMode('rest');
-    startTimer(s.ex.dose.restSec ?? 45, () => { setMode('work'); setStarted(false); });
+    startTimer(s.ex.dose.restSec ?? 45, () => { signal([60, 120, 60]); setMode('work'); setStarted(false); });
   }
 
   function repSetDone() {
@@ -159,7 +205,7 @@ export default function Session(props: { id: string; day: string }) {
     if (setsDone() + 1 >= total) { nextExercise(); return; }
     setSetsDone(setsDone() + 1);
     setMode('rest');
-    startTimer(s.ex.dose.restSec ?? 60, () => { setMode('work'); setStarted(false); });
+    startTimer(s.ex.dose.restSec ?? 60, () => { signal([60, 120, 60]); setMode('work'); setStarted(false); });
   }
 
   function nextExercise() {
@@ -228,8 +274,11 @@ export default function Session(props: { id: string; day: string }) {
         </div>
 
         <Show when={mode() === 'work' && step().ex.dose.type === 'time'}>
-          <RingTimer remaining={remaining() || workSecs(step().ex)} total={totalSec() || workSecs(step().ex)}
-            running={running()} label={t('session.round', { a: round() + 1, b: totalRounds(step().ex) })} />
+          <div class={flash() ? 'flash-end' : ''}>
+            <RingTimer remaining={remaining() || workSecs(step().ex)} total={totalSec() || workSecs(step().ex)}
+              running={running()} label={t('session.round', { a: round() + 1, b: totalRounds(step().ex) })}
+              phase={running() ? paceNow() : null} />
+          </div>
           <div class="dots">
             <For each={Array.from({ length: totalRounds(step().ex) })}>{(_, i) => <span class={'dot' + (i() < round() ? ' done' : i() === round() ? ' current' : '')} />}</For>
           </div>

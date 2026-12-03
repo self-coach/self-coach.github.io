@@ -34,6 +34,8 @@ export function validateDescriptor(d: any): string[] {
   if (!isStr(a.testName)) e.push('assessment.testName required');
   if (!Array.isArray(a.instructions) || !a.instructions.length) e.push('assessment.instructions needs >= 1 line');
   if (!Number.isInteger(a.retestWeeks) || a.retestWeeks < 1) e.push('assessment.retestWeeks must be a positive int');
+  if (a.mode !== undefined && !['timer', 'manual'].includes(a.mode)) e.push('assessment.mode must be timer or manual');
+  if (a.unit !== undefined && !isStr(a.unit)) e.push('assessment.unit must be a string');
   if (!Array.isArray(a.tiers) || a.tiers.length < 2) e.push('assessment.tiers needs >= 2 tiers');
   else {
     let prev = -Infinity;
@@ -59,8 +61,14 @@ export function validateDescriptor(d: any): string[] {
       if (!Array.isArray(ex.cues) || !ex.cues.length) e.push(at + ': needs >= 1 cue');
       const dose = ex.dose ?? {};
       if (dose.type === 'time') {
-        if (!isRange(dose.sec)) e.push(at + ': dose.sec must be [lo,hi]');
+        if (!isRange(dose.sec) && !(Array.isArray(dose.pace) && dose.pace.length)) e.push(at + ': dose needs sec [lo,hi] or a pace');
+        if (dose.sec !== undefined && !isRange(dose.sec)) e.push(at + ': dose.sec must be [lo,hi]');
         if (!(isNum(dose.rounds) || isRange(dose.rounds))) e.push(at + ': dose.rounds invalid');
+        if (dose.pace !== undefined) {
+          if (!Array.isArray(dose.pace) || !dose.pace.length) e.push(at + ': dose.pace must be a non-empty array');
+          else for (const p of dose.pace)
+            if (!isStr(p.label) || !isNum(p.sec) || p.sec <= 0) e.push(at + ': pace entries need label + sec > 0');
+        }
       } else if (dose.type === 'reps') {
         if (!isNum(dose.sets)) e.push(at + ': dose.sets required');
         if (!isRange(dose.reps)) e.push(at + ': dose.reps must be [lo,hi]');

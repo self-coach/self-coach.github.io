@@ -36,6 +36,7 @@ export function localize(d: Descriptor): Descriptor {
       if (eo.cues) ex.cues = eo.cues;
       if (eo.ladder) ex.ladder = eo.ladder;
       if (eo.variants) ex.variants = eo.variants;
+      if (eo.pace && ex.dose.pace) ex.dose.pace = ex.dose.pace.map((p, i) => ({ ...p, label: eo.pace![i] ?? p.label }));
     }
   }
   if (o.safety) {

@@ -42,10 +42,6 @@ function WeekRing(props: { done: number; planned: number }) {
   );
 }
 
-const JTBD_KEYS: Record<string, 'jtbd.joints' | 'jtbd.grip' | 'jtbd.injury' | 'jtbd.curious'> = {
-  joints: 'jtbd.joints', grip: 'jtbd.grip', injury: 'jtbd.injury', curious: 'jtbd.curious',
-};
-
 export default function RoutineHome(props: { id: string }) {
   const r = getRoutine(props.id)!;
   const [st] = createSignal(loadState(r.id));
@@ -215,12 +211,9 @@ export default function RoutineHome(props: { id: string }) {
       </button>
       <Tip id={'phone-' + r.id}>{t('home.tipPhone')}</Tip>
 
-      <Show when={(r.tips?.length ?? 0) > 0 || st().jtbd}>
+      <Show when={(r.tips?.length ?? 0) > 0}>
         <h2 class="title2">{t('home.coachTips')}</h2>
         <div class="card">
-          <Show when={st().jtbd && JTBD_KEYS[st().jtbd!]}>
-            <p class="caption" style={{ margin: '6px 0', color: 'var(--accent)' }}>• {t(JTBD_KEYS[st().jtbd!])}</p>
-          </Show>
           <For each={r.tips}>{(x) => <p class="caption" style={{ margin: '6px 0' }}>• {x}</p>}</For>
         </div>
       </Show>
