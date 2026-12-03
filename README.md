@@ -28,9 +28,20 @@ as data (routine descriptors), rendered as a minimalist Apple-HIG-style app.
 - **PWA** — installable, offline-capable via service worker, localStorage persistence.
   No account, no backend, no tracking.
 
+## Repository & hosting
+
+- **Org:** [`self-coach`](https://github.com/self-coach) — dedicated GitHub organization
+- **Repo:** [`self-coach/self-coach.github.io`](https://github.com/self-coach/self-coach.github.io) — organization site repository
+- **URL:** https://self-coach.github.io/ — served from the root (no path prefix)
+- **Deploy:** GitHub Actions on push to `main` — `npm ci` → `vite build` →
+  `upload-pages-artifact` → `deploy-pages` (OIDC, no stored secrets);
+  Pages source is "GitHub Actions" (`build_type=workflow`)
+
 ## Stack
 
-SolidJS 2.0 · Vite · TypeScript · zero runtime deps beyond solid-js · GitHub Pages.
+SolidJS 2.0 (`solid-js` + `@solidjs/web`) · [`@ui-sdk/solid`](https://ui-sdk.dev)
+headless interaction behaviors (pinned) · Vite · TypeScript · hand-rolled
+Apple-HIG design tokens (no CSS framework) · GitHub Pages.
 
 ## Develop
 
