@@ -7,11 +7,12 @@ import { shareOrCopy, appShareUrl, routineShareUrl } from '../lib/share';
 import { exportRoutine, exportAllRoutines, importRoutinesFile } from '../lib/routineIO';
 import { deleteCustomRoutine } from '../lib/customRoutines';
 import { isMyRoutine, removeMyRoutine } from '../lib/myRoutines';
-import { t, langPref, setLang } from '../lib/i18n';
+import { t, langPref, setLang, currentLang } from '../lib/i18n';
 import type { Descriptor } from '../lib/types';
 
 export default function Menu() {
-  const [routines, setRoutines] = createSignal<Descriptor[]>(listRoutines());
+  const [refresh, setRefresh] = createSignal(0);
+  const routines = () => { currentLang(); refresh(); return listRoutines(); };
   const [toast, setToast] = createSignal<string | null>(null);
   const [sheetFor, setSheetFor] = createSignal<Descriptor | null>(null);
   const [confirmReset, setConfirmReset] = createSignal(false);
@@ -37,7 +38,7 @@ export default function Menu() {
     input.value = '';
     if (!file) return;
     const res = await importRoutinesFile(file);
-    setRoutines(listRoutines());
+    setRefresh(v => v + 1);
     const parts: string[] = [];
     if (res.added.length) parts.push(t('toast.imported', { n: res.added.length }));
     if (res.replaced.length) parts.push(t('toast.updated', { n: res.replaced.length }));
@@ -192,7 +193,7 @@ export default function Menu() {
                 <Show when={isCustomRoutine(r().id)} fallback={
                   <button class="sheet-btn danger" onClick={() => {
                     removeMyRoutine(r().id);
-                    setRoutines(listRoutines());
+                    setRefresh(v => v + 1);
                     setVersion(v => v + 1);
                     setSheetFor(null);
                     showToast(t('toast.removed'));
@@ -200,7 +201,7 @@ export default function Menu() {
                 }>
                   <button class="sheet-btn danger" onClick={() => {
                     deleteCustomRoutine(r().id);
-                    setRoutines(listRoutines());
+                    setRefresh(v => v + 1);
                     setSheetFor(null);
                     showToast(t('toast.deleted', { name: r().name }));
                   }}>{t('sheet.delete')}</button>

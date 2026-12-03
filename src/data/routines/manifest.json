@@ -1,3 +1,22 @@
 [
-  { "id": "tendon-steel", "order": 1 }
+  {
+    "id": "tendon-steel",
+    "order": 1
+  },
+  {
+    "id": "sleep-478",
+    "order": 2
+  },
+  {
+    "id": "calme-rapide",
+    "order": 3
+  },
+  {
+    "id": "reveil-express",
+    "order": 4
+  },
+  {
+    "id": "coherence-365",
+    "order": 5
+  }
 ]

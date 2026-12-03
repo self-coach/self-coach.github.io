@@ -39,6 +39,15 @@ export interface Descriptor {
   schedule: { slots: Slot[]; sessionMin: [number, number] };
   safety: { checkIn: { id: string; label: string; tone: 'ok' | 'warn' | 'stop' }[]; deload: { weeks: number; note: string } };
   tips?: string[];
+  i18n?: Record<string, RoutineI18n>;
+}
+
+export interface RoutineI18n {
+  name?: string; tagline?: string;
+  assessment?: { testName?: string; instructions?: string[]; startLabel?: string; stopLabel?: string; tiers?: string[] };
+  phases?: Record<string, { name?: string; blurb?: string; exercises?: Record<string, { name?: string; alt?: string; cues?: string[]; ladder?: string[]; variants?: string[] }> }>;
+  safety?: { checkIn?: Record<string, string>; deloadNote?: string };
+  tips?: string[];
 }
 
 export interface RoutineMeta { id: string; order: number; }

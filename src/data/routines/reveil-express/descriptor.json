@@ -1,0 +1,188 @@
+{
+  "id": "reveil-express",
+  "version": 1,
+  "name": "Se réveiller vite",
+  "tagline": "Respiration énergisante pour démarrer la journée",
+  "theme": {
+    "bg": "#140f0a",
+    "surface": "#241b12",
+    "accent": "#f59e0b",
+    "accentDim": "#9f6607",
+    "danger": "#c02020",
+    "hint": "#8a6a2a",
+    "text": "#f5f5f7",
+    "textDim": "#9a9aa0"
+  },
+  "assessment": {
+    "test": "morning-energy",
+    "testName": "Énergie au réveil",
+    "instructions": [
+      "Demain matin, avant de te lever, note ton énergie",
+      "Échelle de 0 (à plat) à 10 (pilote en pleine forme)",
+      "Refais le test après une semaine de pratique"
+    ],
+    "tiers": [
+      {
+        "max": 3,
+        "label": "À plat",
+        "level": 0
+      },
+      {
+        "max": 6,
+        "label": "Ça démarre doucement",
+        "level": 1
+      },
+      {
+        "max": 8,
+        "label": "Bon réveil",
+        "level": 2
+      },
+      {
+        "max": 9999,
+        "label": "Plein d'énergie",
+        "level": 3
+      }
+    ],
+    "retestWeeks": 4
+  },
+  "phases": [
+    {
+      "id": "boost",
+      "name": "Shot d'énergie",
+      "blurb": "Des soufflets rapides par le nez réveillent le corps en moins de 3 minutes.",
+      "exercises": [
+        {
+          "id": "bhastrika",
+          "name": "Respiration énergisante (soufflet)",
+          "cues": [
+            "Assis, dos droit",
+            "Inspire et expire vite et activement par le nez, environ 1 fois par seconde",
+            "Gonfle et dégonfle le ventre comme un soufflet",
+            "Après 20 respirations : une grande inspiration, puis expire normalement"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              20,
+              25
+            ],
+            "rounds": [
+              2,
+              3
+            ],
+            "restSec": 25
+          },
+          "ladder": [
+            "2 tours",
+            "3 tours"
+          ],
+          "animation": "icon:sunrise"
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "slots": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "phases": [
+          "boost"
+        ]
+      }
+    ],
+    "sessionMin": [
+      2,
+      4
+    ]
+  },
+  "safety": {
+    "checkIn": [
+      {
+        "id": "warm-rush",
+        "label": "Chaleur ou pic d'énergie",
+        "tone": "ok"
+      },
+      {
+        "id": "tingle",
+        "label": "Tête légère ou fourmillements légers",
+        "tone": "warn"
+      },
+      {
+        "id": "alarm",
+        "label": "Vertige marqué, douleur thoracique ou malaise",
+        "tone": "stop"
+      }
+    ],
+    "deload": {
+      "weeks": 1,
+      "note": "Vertige ou gêne : passe à un seul tour pendant une semaine. Jamais au volant."
+    }
+  },
+  "tips": [
+    "Jamais en conduisant",
+    "À éviter en cas de grossesse, épilepsie, hypertension non contrôlée ou problème cardiaque",
+    "Pratique le matin, idéalement à jeun"
+  ],
+  "i18n": {
+    "en": {
+      "name": "Wake Up Fast",
+      "tagline": "Energizing breathwork to kick-start your day",
+      "assessment": {
+        "testName": "Morning energy",
+        "instructions": [
+          "Tomorrow morning, before getting up, rate your energy",
+          "Scale of 0 (flat) to 10 (fully charged)",
+          "Retest after a week of practice"
+        ],
+        "tiers": [
+          "Running on empty",
+          "Slow starter",
+          "Good wake-up",
+          "Full of energy"
+        ]
+      },
+      "phases": {
+        "boost": {
+          "name": "Energy shot",
+          "blurb": "Fast nasal bellows wake the body in under 3 minutes.",
+          "exercises": {
+            "bhastrika": {
+              "name": "Energizing breath (bellows)",
+              "cues": [
+                "Sit tall, back straight",
+                "Inhale and exhale quickly and actively through the nose, about once per second",
+                "Pump your belly like a bellows",
+                "After 20 breaths: one big inhale, then a normal exhale"
+              ],
+              "ladder": [
+                "2 rounds",
+                "3 rounds"
+              ]
+            }
+          }
+        }
+      },
+      "safety": {
+        "checkIn": {
+          "warm-rush": "Warmth or an energy rush",
+          "tingle": "Light-headedness or mild tingling",
+          "alarm": "Marked dizziness, chest pain or faintness"
+        },
+        "deloadNote": "Dizziness or discomfort: drop to a single round for a week. Never while driving."
+      },
+      "tips": [
+        "Never while driving",
+        "Avoid if pregnant, epileptic, with uncontrolled hypertension or a heart condition",
+        "Practice in the morning, ideally on an empty stomach"
+      ]
+    }
+  }
+}

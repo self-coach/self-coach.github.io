@@ -1,0 +1,200 @@
+{
+  "id": "sleep-478",
+  "version": 1,
+  "name": "S'endormir vite",
+  "tagline": "Endormez-vous plus vite avec la respiration 4-7-8",
+  "theme": {
+    "bg": "#0d1226",
+    "surface": "#171c33",
+    "accent": "#a78bfa",
+    "accentDim": "#6c5aa2",
+    "danger": "#c02020",
+    "hint": "#4a5a8a",
+    "text": "#f5f5f7",
+    "textDim": "#9a9aa0"
+  },
+  "assessment": {
+    "test": "time-to-sleep",
+    "testName": "Temps pour s'endormir",
+    "instructions": [
+      "Note l'heure à laquelle tu te couches",
+      "Chronomètre le temps avant de t'endormir",
+      "Fais la moyenne sur 3 soirs"
+    ],
+    "tiers": [
+      {
+        "max": 10,
+        "label": "Endormi en un éclair",
+        "level": 3
+      },
+      {
+        "max": 20,
+        "label": "S'endort facilement",
+        "level": 2
+      },
+      {
+        "max": 40,
+        "label": "Endormissement lent",
+        "level": 1
+      },
+      {
+        "max": 9999,
+        "label": "Grande difficulté",
+        "level": 0
+      }
+    ],
+    "retestWeeks": 4
+  },
+  "phases": [
+    {
+      "id": "sleep",
+      "name": "Rituel du soir",
+      "blurb": "Une expiration longue active le nerf vague et prépare le sommeil.",
+      "exercises": [
+        {
+          "id": "breath-478",
+          "name": "Respiration 4-7-8",
+          "cues": [
+            "Allongé, yeux fermés, langue contre le palais derrière les dents du haut",
+            "Inspire par le nez pendant 4 secondes",
+            "Retiens le souffle pendant 7 secondes",
+            "Expire lentement par la bouche pendant 8 secondes"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              19,
+              20
+            ],
+            "rounds": [
+              4,
+              8
+            ],
+            "restSec": 2
+          },
+          "ladder": [
+            "Commence par 4 cycles",
+            "Monte à 6 cycles",
+            "Jusqu'à 8 cycles si besoin"
+          ],
+          "variants": [
+            "4-7-8",
+            "4-4-8 si retenir 7 s est inconfortable",
+            "4-8 sans retenue"
+          ],
+          "animation": "icon:moon-star"
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "slots": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "phases": [
+          "sleep"
+        ]
+      }
+    ],
+    "sessionMin": [
+      2,
+      6
+    ]
+  },
+  "safety": {
+    "checkIn": [
+      {
+        "id": "good-sensation",
+        "label": "Sensation de calme ou chaleur douce",
+        "tone": "ok"
+      },
+      {
+        "id": "discomfort",
+        "label": "Gêne, vertige léger ou impatience",
+        "tone": "warn"
+      },
+      {
+        "id": "alarm",
+        "label": "Douleur vive, douleur thoracique ou palpitations",
+        "tone": "stop"
+      }
+    ],
+    "deload": {
+      "weeks": 1,
+      "note": "Vertige ou insomnie qui s'aggrave : reviens à 4 cycles pendant une semaine."
+    }
+  },
+  "tips": [
+    "Respire par le nez autant que possible et gonfle le ventre plutôt que la poitrine",
+    "Pratique deux fois par jour au début, surtout le soir au coucher",
+    "Symptômes persistants (palpitations, douleur thoracique, essoufflement) : consulte un médecin"
+  ],
+  "i18n": {
+    "en": {
+      "name": "Fall Asleep Fast",
+      "tagline": "Drift off quicker with 4-7-8 breathing",
+      "assessment": {
+        "testName": "Time to fall asleep",
+        "instructions": [
+          "Note the time you go to bed",
+          "Time how long it takes to fall asleep",
+          "Average it over 3 nights"
+        ],
+        "tiers": [
+          "Out like a light",
+          "Falls asleep easily",
+          "Slow to drift off",
+          "Real trouble sleeping"
+        ]
+      },
+      "phases": {
+        "sleep": {
+          "name": "Evening ritual",
+          "blurb": "A long exhale activates the vagus nerve and prepares sleep.",
+          "exercises": {
+            "breath-478": {
+              "name": "4-7-8 breathing",
+              "cues": [
+                "Lying down, eyes closed, tongue on the roof of your mouth behind the upper teeth",
+                "Inhale through your nose for 4 seconds",
+                "Hold your breath for 7 seconds",
+                "Exhale slowly through your mouth for 8 seconds"
+              ],
+              "ladder": [
+                "Start with 4 cycles",
+                "Work up to 6 cycles",
+                "Up to 8 cycles if needed"
+              ],
+              "variants": [
+                "4-7-8",
+                "4-4-8 if holding 7s is uncomfortable",
+                "4-8 with no hold"
+              ]
+            }
+          }
+        }
+      },
+      "safety": {
+        "checkIn": {
+          "good-sensation": "Calm or gentle warmth",
+          "discomfort": "Discomfort, light dizziness or restlessness",
+          "alarm": "Sharp pain, chest pain or palpitations"
+        },
+        "deloadNote": "Dizziness or worsening insomnia: go back to 4 cycles for a week."
+      },
+      "tips": [
+        "Breathe through your nose as much as possible and let your belly rise, not your chest",
+        "Practice twice a day at first, especially at bedtime",
+        "Persistent symptoms (palpitations, chest pain, shortness of breath): see a doctor"
+      ]
+    }
+  }
+}

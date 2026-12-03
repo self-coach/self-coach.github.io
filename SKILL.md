@@ -192,6 +192,32 @@ https://raw.githubusercontent.com/self-coach/self-coach.github.io/main/src/data/
 | safety.checkIn | array | [{id,label,tone}] tone in ok/warn/stop |
 | safety.deload | object | {weeks:int, note:string} |
 | tips | string[]? | 2-4 recovery/consistency tips |
+| i18n | object? | content translations, keyed by lang code (see below) |
+
+### Content translations (i18n block)
+
+The app chrome auto-localizes (EN/FR); routine CONTENT is yours to translate via the
+optional i18n block. The base fields stay in the authored language; overrides go in
+i18n.<lang>. Public routines SHOULD ship with both en and fr.
+
+Structure (all parts optional — base text is the fallback):
+
+    "i18n": {
+      "en": {
+        "name": "...", "tagline": "...",
+        "assessment": { "testName": "...", "instructions": ["..."], "startLabel": "...", "stopLabel": "...", "tiers": ["label tier 0", "..."] },
+        "phases": { "<phase-id>": { "name": "...", "blurb": "...", "exercises": { "<exercise-id>": { "name": "...", "alt": "...", "cues": ["..."], "ladder": ["..."], "variants": ["..."] } } } },
+        "safety": { "checkIn": { "<checkin-id>": "label" }, "deloadNote": "..." },
+        "tips": ["..."]
+      }
+    }
+
+Rules: tiers is an ARRAY OF LABELS in the same order as the base tiers; every
+phase/exercise/checkIn key must reference an existing id (the validator rejects
+unknown ids). Translate meaning, not words: cues stay short and imperative.
+
+Reference implementations: sleep-478 (FR base + EN block) and tendon-steel
+(EN base + FR block).
 
 ### Theme rules
 

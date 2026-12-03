@@ -1,0 +1,214 @@
+{
+  "id": "coherence-365",
+  "version": 1,
+  "name": "Cohérence cardiaque 365",
+  "tagline": "6 respirations par minute pour apaiser le cœur",
+  "theme": {
+    "bg": "#150f18",
+    "surface": "#241a28",
+    "accent": "#ef6f9b",
+    "accentDim": "#9b4864",
+    "danger": "#c02020",
+    "hint": "#7a4a6a",
+    "text": "#f5f5f7",
+    "textDim": "#9a9aa0"
+  },
+  "assessment": {
+    "test": "resting-pulse",
+    "testName": "Pouls au repos",
+    "instructions": [
+      "Au calme, assis, pose 2 doigts sur ton poignet",
+      "Compte les battements pendant 15 secondes",
+      "Multiplie par 4 pour avoir les battements par minute"
+    ],
+    "tiers": [
+      {
+        "max": 60,
+        "label": "Cœur d'athlète",
+        "level": 3
+      },
+      {
+        "max": 70,
+        "label": "Bon rythme",
+        "level": 2
+      },
+      {
+        "max": 80,
+        "label": "Rythme élevé",
+        "level": 1
+      },
+      {
+        "max": 9999,
+        "label": "Rythme très élevé",
+        "level": 0
+      }
+    ],
+    "retestWeeks": 4
+  },
+  "phases": [
+    {
+      "id": "coherence",
+      "name": "Cohérence cardiaque",
+      "blurb": "5 secondes d'inspiration, 5 secondes d'expiration : le rythme qui synchronise cœur et souffle.",
+      "exercises": [
+        {
+          "id": "coh-365",
+          "name": "Cohérence 365 (5 minutes)",
+          "cues": [
+            "Assis ou debout, dos droit, épaules relâchées",
+            "Inspire 5 secondes par le nez en gonflant le ventre",
+            "Expire 5 secondes, sans pause entre les deux",
+            "Respiration fluide, comme une vague"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              300,
+              300
+            ],
+            "rounds": 1,
+            "restSec": 0
+          },
+          "ladder": [
+            "Version express 2-3 min (inspire 4 s, expire 6-8 s)",
+            "5 minutes",
+            "3 séances par jour pour un effet durable"
+          ],
+          "animation": "icon:heart-pulse"
+        },
+        {
+          "id": "coh-express",
+          "name": "Version express (2-3 minutes)",
+          "cues": [
+            "Inspire 4 secondes par le nez",
+            "Expire 6 à 8 secondes, lentement",
+            "L'expiration longue active le nerf vague, qui ralentit le cœur"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              120,
+              180
+            ],
+            "rounds": 1,
+            "restSec": 0
+          },
+          "animation": "icon:timer"
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "slots": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "phases": [
+          "coherence"
+        ]
+      }
+    ],
+    "sessionMin": [
+      2,
+      15
+    ]
+  },
+  "safety": {
+    "checkIn": [
+      {
+        "id": "good-sensation",
+        "label": "Sensation de calme ou chaleur douce",
+        "tone": "ok"
+      },
+      {
+        "id": "discomfort",
+        "label": "Gêne, vertige léger ou impatience",
+        "tone": "warn"
+      },
+      {
+        "id": "alarm",
+        "label": "Douleur vive, douleur thoracique ou palpitations",
+        "tone": "stop"
+      }
+    ],
+    "deload": {
+      "weeks": 1,
+      "note": "Pouls qui ne baisse pas ou gêne persistante : reviens à des séances courtes et parles-en à un médecin."
+    }
+  },
+  "tips": [
+    "L'effet d'une séance dure 3 à 6 heures : pratique 3 fois par jour (matin, midi, soir)",
+    "Si un seul créneau est possible, choisis le soir avant le coucher",
+    "Respire par le nez autant que possible et gonfle le ventre plutôt que la poitrine"
+  ],
+  "i18n": {
+    "en": {
+      "name": "Cardiac Coherence 365",
+      "tagline": "6 breaths per minute to soothe your heart",
+      "assessment": {
+        "testName": "Resting pulse",
+        "instructions": [
+          "Sitting calmly, place 2 fingers on your wrist",
+          "Count the beats for 15 seconds",
+          "Multiply by 4 to get beats per minute"
+        ],
+        "tiers": [
+          "Athlete's heart",
+          "Good rhythm",
+          "Elevated rhythm",
+          "Very high rhythm"
+        ]
+      },
+      "phases": {
+        "coherence": {
+          "name": "Cardiac coherence",
+          "blurb": "5 seconds in, 5 seconds out: the rhythm that syncs heart and breath.",
+          "exercises": {
+            "coh-365": {
+              "name": "Coherence 365 (5 minutes)",
+              "cues": [
+                "Sit or stand tall, shoulders relaxed",
+                "Inhale 5 seconds through the nose, belly rising",
+                "Exhale 5 seconds, no pause in between",
+                "Smooth breathing, like a wave"
+              ],
+              "ladder": [
+                "Express version 2-3 min (inhale 4s, exhale 6-8s)",
+                "5 minutes",
+                "3 sessions a day for a lasting effect"
+              ]
+            },
+            "coh-express": {
+              "name": "Express version (2-3 minutes)",
+              "cues": [
+                "Inhale 4 seconds through the nose",
+                "Exhale 6 to 8 seconds, slowly",
+                "The long exhale activates the vagus nerve, slowing the heart"
+              ]
+            }
+          }
+        }
+      },
+      "safety": {
+        "checkIn": {
+          "good-sensation": "Calm or gentle warmth",
+          "discomfort": "Discomfort, light dizziness or restlessness",
+          "alarm": "Sharp pain, chest pain or palpitations"
+        },
+        "deloadNote": "Pulse not dropping or persistent discomfort: go back to short sessions and talk to a doctor."
+      },
+      "tips": [
+        "One session's effect lasts 3 to 6 hours: practice 3 times a day (morning, noon, evening)",
+        "If only one slot works, pick the evening before bed",
+        "Breathe through your nose as much as possible and let your belly rise, not your chest"
+      ]
+    }
+  }
+}

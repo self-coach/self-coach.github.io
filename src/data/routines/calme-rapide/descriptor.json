@@ -1,0 +1,210 @@
+{
+  "id": "calme-rapide",
+  "version": 1,
+  "name": "Se calmer rapidement",
+  "tagline": "Soupir physiologique et boîte : retrouvez le calme",
+  "theme": {
+    "bg": "#0a1418",
+    "surface": "#14232a",
+    "accent": "#35c4b5",
+    "accentDim": "#368075",
+    "danger": "#c02020",
+    "hint": "#2f6a72",
+    "text": "#f5f5f7",
+    "textDim": "#9a9aa0"
+  },
+  "assessment": {
+    "test": "stress-level",
+    "testName": "Niveau de stress ressenti",
+    "instructions": [
+      "Assis, ferme les yeux une minute",
+      "Note ton stress de 0 (zen) à 10 (tension maximale)",
+      "Refais le test après une semaine de pratique"
+    ],
+    "tiers": [
+      {
+        "max": 3,
+        "label": "Quasi serein",
+        "level": 3
+      },
+      {
+        "max": 6,
+        "label": "Stress modéré",
+        "level": 2
+      },
+      {
+        "max": 8,
+        "label": "Stress élevé",
+        "level": 1
+      },
+      {
+        "max": 9999,
+        "label": "Tension maximale",
+        "level": 0
+      }
+    ],
+    "retestWeeks": 4
+  },
+  "phases": [
+    {
+      "id": "reset",
+      "name": "Coup de frein",
+      "blurb": "Deux outils rapides pour couper le stress, la panique ou la colère.",
+      "exercises": [
+        {
+          "id": "physio-sigh",
+          "name": "Soupir physiologique",
+          "cues": [
+            "Inspire par le nez",
+            "Refais une deuxième petite inspiration par le nez, sans expirer entre les deux",
+            "Expire très lentement par la bouche, jusqu'à vider les poumons"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              10,
+              15
+            ],
+            "rounds": [
+              3,
+              5
+            ],
+            "restSec": 2
+          },
+          "animation": "icon:wind"
+        },
+        {
+          "id": "box-breath",
+          "name": "Respiration en boîte",
+          "cues": [
+            "Inspire par le nez pendant 4 secondes",
+            "Retiens 4 secondes",
+            "Expire 4 secondes",
+            "Retiens poumons vides 4 secondes"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              16,
+              16
+            ],
+            "rounds": [
+              8,
+              15
+            ],
+            "restSec": 0
+          },
+          "animation": "icon:activity"
+        }
+      ]
+    }
+  ],
+  "schedule": {
+    "slots": [
+      {
+        "days": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ],
+        "phases": [
+          "reset"
+        ]
+      }
+    ],
+    "sessionMin": [
+      2,
+      5
+    ]
+  },
+  "safety": {
+    "checkIn": [
+      {
+        "id": "good-sensation",
+        "label": "Sensation de calme ou chaleur douce",
+        "tone": "ok"
+      },
+      {
+        "id": "discomfort",
+        "label": "Gêne, vertige léger ou impatience",
+        "tone": "warn"
+      },
+      {
+        "id": "alarm",
+        "label": "Douleur vive, douleur thoracique ou palpitations",
+        "tone": "stop"
+      }
+    ],
+    "deload": {
+      "weeks": 1,
+      "note": "Stress qui remonte malgré tout : réduis la durée et pratique plus souvent, en visant la régularité."
+    }
+  },
+  "tips": [
+    "Respire par le nez autant que possible et gonfle le ventre plutôt que la poitrine",
+    "5 minutes par jour de longues expirations améliorent l'humeur mieux que la méditation",
+    "Symptômes persistants (palpitations, douleur thoracique, essoufflement) : consulte un médecin"
+  ],
+  "i18n": {
+    "en": {
+      "name": "Calm Down Fast",
+      "tagline": "Physiological sigh and box breathing to regain calm",
+      "assessment": {
+        "testName": "Felt stress level",
+        "instructions": [
+          "Sit down and close your eyes for one minute",
+          "Rate your stress from 0 (zen) to 10 (maximum tension)",
+          "Retest after a week of practice"
+        ],
+        "tiers": [
+          "Nearly serene",
+          "Moderate stress",
+          "High stress",
+          "Maximum tension"
+        ]
+      },
+      "phases": {
+        "reset": {
+          "name": "Emergency brake",
+          "blurb": "Two fast tools to cut stress, panic or anger.",
+          "exercises": {
+            "physio-sigh": {
+              "name": "Physiological sigh",
+              "cues": [
+                "Inhale through your nose",
+                "Take a second small sniff on top, without exhaling in between",
+                "Exhale very slowly through your mouth until your lungs are empty"
+              ]
+            },
+            "box-breath": {
+              "name": "Box breathing",
+              "cues": [
+                "Inhale through your nose for 4 seconds",
+                "Hold for 4 seconds",
+                "Exhale for 4 seconds",
+                "Hold empty for 4 seconds"
+              ]
+            }
+          }
+        }
+      },
+      "safety": {
+        "checkIn": {
+          "good-sensation": "Calm or gentle warmth",
+          "discomfort": "Discomfort, light dizziness or restlessness",
+          "alarm": "Sharp pain, chest pain or palpitations"
+        },
+        "deloadNote": "Stress climbing despite it all: shorten sessions and practice more often — aim for consistency."
+      },
+      "tips": [
+        "Breathe through your nose as much as possible and let your belly rise, not your chest",
+        "Five minutes a day of long exhales lifts mood better than meditation",
+        "Persistent symptoms (palpitations, chest pain, shortness of breath): see a doctor"
+      ]
+    }
+  }
+}

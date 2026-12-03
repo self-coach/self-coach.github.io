@@ -2,14 +2,14 @@ import { For, Show, createSignal } from 'solid-js';
 import { catalogRoutines } from '../lib/descriptor';
 import { addMyRoutine, isMyRoutine } from '../lib/myRoutines';
 import { nav } from '../lib/router';
-import { t } from '../lib/i18n';
+import { t, currentLang } from '../lib/i18n';
 import type { Descriptor } from '../lib/types';
 
 export default function Catalog() {
   const [version, setVersion] = createSignal(0);
   const [toast, setToast] = createSignal<string | null>(null);
   let toastTimer: number | undefined;
-  const catalog = catalogRoutines();
+  const catalog = () => { currentLang(); return catalogRoutines(); };
 
   function showToast(msg: string) {
     window.clearTimeout(toastTimer);
@@ -33,7 +33,7 @@ export default function Catalog() {
       <h1 class="large-title">{t('catalog.title')}</h1>
       <p class="dim">{t('catalog.sub')}</p>
 
-      <For each={catalog}>
+      <For each={catalog()}>
         {(r) => {
           const added = () => { version(); return isMyRoutine(r.id); }; // version() FIRST — no short-circuit
           return (

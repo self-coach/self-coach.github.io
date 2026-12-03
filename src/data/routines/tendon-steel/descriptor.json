@@ -3,11 +3,18 @@
   "version": 1,
   "name": "Steel Cables",
   "tagline": "Tendon strength at home. No gym. Hidden power.",
-  "source": { "video": "https://youtu.be/tyRrhXXEQE0" },
+  "source": {
+    "video": "https://youtu.be/tyRrhXXEQE0"
+  },
   "theme": {
-    "bg": "#0a0a0c", "surface": "#161619", "accent": "#ffc020",
-    "accentDim": "#c08000", "danger": "#c02020", "hint": "#4080a0",
-    "text": "#f5f5f7", "textDim": "#9a9aa0"
+    "bg": "#0a0a0c",
+    "surface": "#161619",
+    "accent": "#ffc020",
+    "accentDim": "#c08000",
+    "danger": "#c02020",
+    "hint": "#4080a0",
+    "text": "#f5f5f7",
+    "textDim": "#9a9aa0"
   },
   "assessment": {
     "test": "dead-hang",
@@ -21,10 +28,26 @@
       "Stop the timer when your feet touch down"
     ],
     "tiers": [
-      { "max": 30, "label": "Factory settings", "level": 0 },
-      { "max": 60, "label": "Solid", "level": 1 },
-      { "max": 90, "label": "Real cables", "level": 2 },
-      { "max": 9999, "label": "Borderline elite", "level": 3 }
+      {
+        "max": 30,
+        "label": "Factory settings",
+        "level": 0
+      },
+      {
+        "max": 60,
+        "label": "Solid",
+        "level": 1
+      },
+      {
+        "max": 90,
+        "label": "Real cables",
+        "level": 2
+      },
+      {
+        "max": 9999,
+        "label": "Borderline elite",
+        "level": 3
+      }
     ],
     "retestWeeks": 4
   },
@@ -37,24 +60,64 @@
         {
           "id": "active-dead-hang",
           "name": "Active Dead Hang",
-          "cues": ["Pull shoulders down away from your ears", "Squeeze the bar like you want fingerprints in the steel", "Last seconds should feel like an honest fight"],
-          "dose": { "type": "time", "sec": [20, 30], "rounds": 3, "restSec": 60 },
-          "ladder": ["Two-hand hang", "Longer holds", "One hand does less work"],
+          "cues": [
+            "Pull shoulders down away from your ears",
+            "Squeeze the bar like you want fingerprints in the steel",
+            "Last seconds should feel like an honest fight"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              20,
+              30
+            ],
+            "rounds": 3,
+            "restSec": 60
+          },
+          "ladder": [
+            "Two-hand hang",
+            "Longer holds",
+            "One hand does less work"
+          ],
           "animation": "dead-hang"
         },
         {
           "id": "pushup-top-hold",
           "name": "Push-up Top Hold",
           "alt": "No pull-up bar? Do this instead.",
-          "cues": ["Palms directly under shoulders", "Body locked straight like a plank", "Push the floor away without bending elbows"],
-          "dose": { "type": "time", "sec": [20, 45], "rounds": 3, "restSec": 45 },
+          "cues": [
+            "Palms directly under shoulders",
+            "Body locked straight like a plank",
+            "Push the floor away without bending elbows"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              20,
+              45
+            ],
+            "rounds": 3,
+            "restSec": 45
+          },
           "animation": "pushup-hold"
         },
         {
           "id": "wall-press",
           "name": "Wall Press",
-          "cues": ["Palms flat on the wall at chest height", "Push like you want to move the house", "Forearms shaking at 10s means it is working"],
-          "dose": { "type": "time", "sec": [30, 30], "rounds": 3, "restSec": 30 },
+          "cues": [
+            "Palms flat on the wall at chest height",
+            "Push like you want to move the house",
+            "Forearms shaking at 10s means it is working"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              30,
+              30
+            ],
+            "rounds": 3,
+            "restSec": 30
+          },
           "animation": "wall-press"
         }
       ]
@@ -67,9 +130,26 @@
         {
           "id": "eccentric-lower",
           "name": "Slow Lowering",
-          "cues": ["Pick ONE: pull-up, push-up, or squat", "Lower over 4–5 slow seconds", "Back up at normal speed"],
-          "dose": { "type": "reps", "sets": 3, "reps": [5, 8], "downSec": 5, "restSec": 60 },
-          "variants": ["Pull-up", "Push-up", "Squat"],
+          "cues": [
+            "Pick ONE: pull-up, push-up, or squat",
+            "Lower over 4–5 slow seconds",
+            "Back up at normal speed"
+          ],
+          "dose": {
+            "type": "reps",
+            "sets": 3,
+            "reps": [
+              5,
+              8
+            ],
+            "downSec": 5,
+            "restSec": 60
+          },
+          "variants": [
+            "Pull-up",
+            "Push-up",
+            "Squat"
+          ],
           "animation": "eccentric"
         }
       ]
@@ -83,9 +163,28 @@
           "id": "pogo-hop",
           "name": "Pogo Hops",
           "alt": "Or jump rope — same effect.",
-          "cues": ["Balls of your feet, knees almost straight", "Pop off the floor the instant you touch down", "Land quietly, like a cat"],
-          "dose": { "type": "time", "sec": [20, 30], "rounds": [3, 4], "restSec": 60 },
-          "ladder": ["1–2 short rounds if ankles are stiff", "3–4 rounds", "Faster ground contact"],
+          "cues": [
+            "Balls of your feet, knees almost straight",
+            "Pop off the floor the instant you touch down",
+            "Land quietly, like a cat"
+          ],
+          "dose": {
+            "type": "time",
+            "sec": [
+              20,
+              30
+            ],
+            "rounds": [
+              3,
+              4
+            ],
+            "restSec": 60
+          },
+          "ladder": [
+            "1–2 short rounds if ankles are stiff",
+            "3–4 rounds",
+            "Faster ground contact"
+          ],
           "animation": "pogo-hop"
         }
       ]
@@ -93,23 +192,179 @@
   ],
   "schedule": {
     "slots": [
-      { "days": ["mon", "wed", "fri"], "phases": ["holds"] },
-      { "days": ["mon", "fri"], "phases": ["slow-trick"] },
-      { "days": ["tue", "sat"], "phases": ["springs"] }
+      {
+        "days": [
+          "mon",
+          "wed",
+          "fri"
+        ],
+        "phases": [
+          "holds"
+        ]
+      },
+      {
+        "days": [
+          "mon",
+          "fri"
+        ],
+        "phases": [
+          "slow-trick"
+        ]
+      },
+      {
+        "days": [
+          "tue",
+          "sat"
+        ],
+        "phases": [
+          "springs"
+        ]
+      }
     ],
-    "sessionMin": [15, 20]
+    "sessionMin": [
+      15,
+      20
+    ]
   },
   "safety": {
     "checkIn": [
-      { "id": "burn", "label": "Deep burn during training", "tone": "ok" },
-      { "id": "dull", "label": "Mild dull ache next day", "tone": "warn" },
-      { "id": "sharp", "label": "Sharp pinpoint joint pain", "tone": "stop" }
+      {
+        "id": "burn",
+        "label": "Deep burn during training",
+        "tone": "ok"
+      },
+      {
+        "id": "dull",
+        "label": "Mild dull ache next day",
+        "tone": "warn"
+      },
+      {
+        "id": "sharp",
+        "label": "Sharp pinpoint joint pain",
+        "tone": "stop"
+      }
     ],
-    "deload": { "weeks": 1, "note": "Sharp pain: back off for a week — shorter holds, fewer rounds. Don't quit, deload." }
+    "deload": {
+      "weeks": 1,
+      "note": "Sharp pain: back off for a week — shorter holds, fewer rounds. Don't quit, deload."
+    }
   },
   "tips": [
     "Collagen or plain gelatin + vitamin C about an hour before training gives building material",
     "Tendons repair during real sleep",
     "Steady habits beat heroic weeks — train a little, every week"
-  ]
+  ],
+  "i18n": {
+    "fr": {
+      "name": "Câbles d'Acier",
+      "tagline": "Des tendons d'acier à la maison. Sans salle. Force cachée.",
+      "assessment": {
+        "testName": "Suspension",
+        "instructions": [
+          "Attrape une barre de traction à deux mains",
+          "Décolle les pieds du sol, bras tendus",
+          "Pas de balancement — juste tiens-toi",
+          "Arrête le chrono quand les pieds touchent"
+        ],
+        "startLabel": "Pieds décollés — go",
+        "stopLabel": "Pieds au sol — stop",
+        "tiers": [
+          "Réglages d'usine",
+          "Solide",
+          "De vrais câbles",
+          "Presque élite"
+        ]
+      },
+      "phases": {
+        "holds": {
+          "name": "Holds",
+          "blurb": "La tension isométrique apprend au tendon à se tisser plus épais.",
+          "exercises": {
+            "active-dead-hang": {
+              "name": "Suspension active",
+              "cues": [
+                "Tire les épaules vers le bas, loin des oreilles",
+                "Serre la barre comme pour y laisser tes empreintes",
+                "Les dernières secondes doivent être un vrai combat"
+              ],
+              "ladder": [
+                "Suspension à deux mains",
+                "Tiens plus longtemps",
+                "Une main fait moins travailler l'autre"
+              ]
+            },
+            "pushup-top-hold": {
+              "name": "Planche haute (haut de pompe)",
+              "alt": "Pas de barre ? Fais celui-ci.",
+              "cues": [
+                "Paumes sous les épaules",
+                "Corps verrouillé comme une planche",
+                "Pousse le sol sans plier les coudes"
+              ]
+            },
+            "wall-press": {
+              "name": "Poussée murale",
+              "cues": [
+                "Paumes à plat sur le mur à hauteur de poitrine",
+                "Pousse comme pour déplacer la maison",
+                "Des avant-bras qui tremblent à 10 s, c'est bon signe"
+              ]
+            }
+          }
+        },
+        "slow-trick": {
+          "name": "L'astuce lente",
+          "blurb": "La phase de descente reconstruit les tendons — l'outil des kinés.",
+          "exercises": {
+            "eccentric-lower": {
+              "name": "Descente lente",
+              "cues": [
+                "Choisis UN : traction, pompe ou squat",
+                "Descends sur 4–5 secondes lentes",
+                "Remonte à vitesse normale"
+              ],
+              "variants": [
+                "Traction",
+                "Pompe",
+                "Squat"
+              ]
+            }
+          }
+        },
+        "springs": {
+          "name": "Ressorts",
+          "blurb": "Un travail rapide, léger et rebondissant apprend aux tendons à renvoyer l'énergie.",
+          "exercises": {
+            "pogo-hop": {
+              "name": "Pogo hops",
+              "alt": "Ou corde à sauter — même effet.",
+              "cues": [
+                "Sur la pointe des pieds, genoux presque tendus",
+                "Rebondis dès que les pieds touchent le sol",
+                "Atterris en silence, comme un chat"
+              ],
+              "ladder": [
+                "1–2 tours courts si les chevilles sont raides",
+                "3–4 tours",
+                "Contact au sol de plus en plus rapide"
+              ]
+            }
+          }
+        }
+      },
+      "safety": {
+        "checkIn": {
+          "burn": "Brûlure profonde pendant l'effort",
+          "dull": "Courbatures légères le lendemain",
+          "sharp": "Douleur vive et localisée dans une articulation"
+        },
+        "deloadNote": "Douleur vive : allège une semaine — holds plus courts, moins de tours. N'arrête pas, allège."
+      },
+      "tips": [
+        "Collagène ou gélatine + vitamine C une heure avant l'entraînement donne de la matière première",
+        "Les tendons se réparent pendant un vrai sommeil",
+        "La régularité bat les semaines héroïques — un peu, chaque semaine"
+      ]
+    }
+  }
 }
