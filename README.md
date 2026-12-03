@@ -3,7 +3,7 @@
 A backend-less PWA of descriptor-driven training routines — coaching methodology encoded
 as data (routine descriptors), rendered as a minimalist Apple-HIG-style app.
 
-**Live:** https://beentheretwice.github.io/self-coach/
+**Live:** https://self-coach.github.io/
 
 ## Concept
 
