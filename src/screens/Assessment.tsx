@@ -32,6 +32,7 @@ export default function Assessment(props: { id: string }) {
     st.level = tier.level;
     st.hangBest = Math.max(st.hangBest ?? 0, secs);
     st.lastRetest = todayISO();
+    st.hangHistory = [...(st.hangHistory ?? []), { d: todayISO(), s: secs }].slice(-24);
     saveState(r.id, st);
     setPhase('building');
     buildTimeout = window.setTimeout(() => setPhase('revealed'), 1600);
@@ -39,6 +40,19 @@ export default function Assessment(props: { id: string }) {
   onCleanup(() => { window.clearInterval(iv); window.clearTimeout(buildTimeout); });
 
   const tierOf = (secs: number) => r.assessment.tiers.find(t => secs < t.max);
+  const JTBD = [
+    { id: 'joints', label: 'Stronger joints' },
+    { id: 'grip', label: 'Grip strength' },
+    { id: 'injury', label: 'Injury-proofing' },
+    { id: 'curious', label: 'Just curious' },
+  ];
+  const [jtbd, setJtbd] = createSignal<string | null>(loadState(r.id).jtbd);
+  function pickJtbd(id: string) {
+    setJtbd(id);
+    const st = loadState(r.id);
+    st.jtbd = id;
+    saveState(r.id, st);
+  }
   const weekPreview = () => {
     const st = loadState(r.id);
     return slotsFor(r, st).map(s => s.days);
@@ -93,6 +107,16 @@ export default function Assessment(props: { id: string }) {
           </For>
         </div>
         <p class="caption center">Retest every {r.assessment.retestWeeks} weeks and watch the clock climb.</p>
+        <h2 class="title2">What brings you here? <span class="caption">(optional)</span></h2>
+        <div class="chips">
+          <For each={JTBD}>
+            {(j) => (
+              <button class={'chip' + (jtbd() === j.id ? ' selected' : '')} onClick={() => pickJtbd(j.id)}>
+                {j.label}
+              </button>
+            )}
+          </For>
+        </div>
         <button class="btn" onClick={() => nav('r', r.id, 'schedule')}>Set reminders</button>
         <button class="btn ghost" onClick={() => nav('r', r.id)}>Back to program</button>
       </Show>

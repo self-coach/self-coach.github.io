@@ -43,6 +43,9 @@ export default function Schedule(props: { id: string }) {
     persist(slots(), mins());
     const evts = routineEvents(r, slots(), mins(), r.assessment.retestWeeks);
     downloadICS('self-coach-' + r.id + '.ics', buildICS(evts, 'Self Coach · ' + r.name));
+    const st = loadState(r.id);
+    st.remindersSetAt = new Date().toISOString().slice(0, 10);
+    saveState(r.id, st);
     setExported(true);
   }
 
@@ -90,7 +93,7 @@ export default function Schedule(props: { id: string }) {
         Imports into Apple Calendar / Google Calendar. Each event carries a link that opens this app
         on the right session, plus a 10-minute alarm and a {r.assessment.retestWeeks}-week retest reminder.
       </p>
-      {exported() && <p class="caption center" style={{ color: 'var(--accent)' }}>Downloaded ✓ — re-export anytime after changes.</p>}
+      {exported() && <p class="caption center" style={{ color: 'var(--accent)' }}>Reminders set ✓ — re-export anytime after changes.</p>}
     </div>
   );
 }

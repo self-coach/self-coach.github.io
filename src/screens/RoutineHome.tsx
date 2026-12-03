@@ -2,6 +2,8 @@ import { For, Show, createMemo, createSignal } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
 import { loadState, todayISO, todayWeekday, WEEKDAYS, computeStreak, doneDaysThisWeek, isoWeekKey } from '../lib/store';
 import { nav } from '../lib/router';
+import { shareOrCopy, routineShareUrl } from '../lib/share';
+import Tip from './Tip';
 import type { Descriptor } from '../lib/types';
 
 const DAY_LABELS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -43,6 +45,17 @@ function WeekRing(props: { done: number; planned: number }) {
 export default function RoutineHome(props: { id: string }) {
   const r = getRoutine(props.id)!;
   const [st] = createSignal(loadState(r.id));
+  const [shared, setShared] = createSignal(false);
+  async function share() {
+    const res = await shareOrCopy(r.name + ' — Self Coach', r.tagline, routineShareUrl(r.id));
+    if (res === 'copied') { setShared(true); setTimeout(() => setShared(false), 2500); }
+  }
+  const JTBD_TIPS: Record<string, string> = {
+    joints: 'For your joints: never push into sharp pain — deload early, it freezes your streak, never breaks it.',
+    grip: 'For grip: squeeze every hold 10% harder than comfortable — the forearm carryover is huge.',
+    injury: 'For injury-proofing: the slow lowering phase is your best friend. Never skip it.',
+    curious: 'New here? Consistency beats intensity — calm sessions, every week.',
+  };
   const today = todayWeekday();
   const slots = createMemo(() => slotsFor(r, st()));
   const todayPhases = createMemo(() =>
@@ -85,7 +98,10 @@ export default function RoutineHome(props: { id: string }) {
   return (
     <div style={themeVars(r)}>
       <div class="navbar">
-        <button class="back" onClick={() => nav()}>‹ Programs</button>
+        <button class="back" aria-label="Back to programs" onClick={() => nav()}>‹ Programs</button>
+        <button class="back" style={{ 'margin-left': 'auto' }} aria-label="Share this routine" onClick={share}>
+          {shared() ? 'Copied ✓' : 'Share'}
+        </button>
       </div>
       <h1 class="large-title">{r.name}</h1>
       <p class="dim">{r.tagline}</p>
@@ -165,7 +181,10 @@ export default function RoutineHome(props: { id: string }) {
               </span>
             </Show>
           </div>
-          <button class="btn ghost" onClick={() => nav('r', r.id, 'assess')}>Retake the test</button>
+          <div style={{ display: 'flex', gap: '8px' }}>
+            <button class="btn ghost" onClick={() => nav('r', r.id, 'assess')}>Retake test</button>
+            <button class="btn ghost" onClick={() => nav('r', r.id, 'progress')}>Progress</button>
+          </div>
         </div>
       </Show>
 
@@ -185,11 +204,17 @@ export default function RoutineHome(props: { id: string }) {
         </For>
       </div>
 
-      <button class="btn secondary" onClick={() => nav('r', r.id, 'schedule')}>Schedule &amp; calendar</button>
+      <button class="btn secondary" onClick={() => nav('r', r.id, 'schedule')}>
+        Schedule &amp; calendar{st().remindersSetAt ? ' · reminders set ✓' : ''}
+      </button>
+      <Tip id={'phone-' + r.id}>Prop your phone where you can see it during holds — the ring timer is readable from arm's length.</Tip>
 
-      <Show when={r.tips?.length}>
+      <Show when={r.tips?.length || st().jtbd}>
         <h2 class="title2">Coach tips</h2>
         <div class="card">
+          <Show when={st().jtbd && JTBD_TIPS[st().jtbd!]}>
+            <p class="caption" style={{ margin: '6px 0', color: 'var(--accent)' }}>• {JTBD_TIPS[st().jtbd!]}</p>
+          </Show>
           <For each={r.tips}>{(t) => <p class="caption" style={{ margin: '6px 0' }}>• {t}</p>}</For>
         </div>
       </Show>

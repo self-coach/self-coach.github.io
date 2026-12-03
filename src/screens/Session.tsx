@@ -2,6 +2,7 @@ import { For, Show, createMemo, createSignal, onCleanup } from 'solid-js';
 import { getRoutine } from '../lib/descriptor';
 import { loadState, saveState, todayISO, todayWeekday, WEEKDAYS, computeStreak, isoWeekKey } from '../lib/store';
 import { nav } from '../lib/router';
+import { vib } from '../lib/share';
 import { themeVars, slotsFor } from './RoutineHome';
 import Anim from './Anim';
 import type { Descriptor, Exercise } from '../lib/types';
@@ -136,6 +137,7 @@ export default function Session(props: { id: string; day: string }) {
 
   function endWorkRound() {
     clear();
+    vib(40);
     setStarted(false);
     setRoundsDone(n => n + 1);
     const s = step();
@@ -148,6 +150,7 @@ export default function Session(props: { id: string; day: string }) {
 
   function repSetDone() {
     if (!startedAt()) setStartedAt(Date.now());
+    vib(40);
     setRoundsDone(n => n + 1);
     const s = step();
     const total = totalRounds(s.ex);
@@ -177,6 +180,7 @@ export default function Session(props: { id: string; day: string }) {
       st.deloadWeeks = Array.from(new Set([...(st.deloadWeeks ?? []), isoWeekKey(new Date())]));
     }
     saveState(r.id, st);
+    vib([30, 60, 30]);
     setFinalStreak(computeStreak(st));
     setCheckedIn(id);
     setMode('done');
@@ -193,7 +197,7 @@ export default function Session(props: { id: string; day: string }) {
   return (
     <div style={themeVars(r)}>
       <div class="navbar">
-        <button class="back" onClick={() => nav('r', r.id)}>‹ {r.name}</button>
+        <button class="back" aria-label={'Back to ' + r.name} onClick={() => nav('r', r.id)}>‹ {r.name}</button>
       </div>
 
       <Show when={steps.length === 0}>
@@ -236,9 +240,9 @@ export default function Session(props: { id: string; day: string }) {
 
         <Show when={mode() === 'work' && step().ex.dose.type === 'reps'}>
           <div class="counter">
-            <button onClick={() => setRepsDone(Math.max(0, repsDone() - 1))}>−</button>
+            <button aria-label="One rep less" onClick={() => setRepsDone(Math.max(0, repsDone() - 1))}>−</button>
             <span class="val">{repsDone()}</span>
-            <button onClick={() => setRepsDone(repsDone() + 1)}>+</button>
+            <button aria-label="One rep more" onClick={() => setRepsDone(repsDone() + 1)}>+</button>
           </div>
           <p class="caption center">set {setsDone() + 1} of {totalRounds(step().ex)} · lower {step().ex.dose.downSec}s, up normal speed</p>
           <div class="dots">

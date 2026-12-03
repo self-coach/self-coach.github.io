@@ -1,9 +1,17 @@
-import { For } from 'solid-js';
+import { For, Show, createSignal } from 'solid-js';
 import { listRoutines } from '../lib/descriptor';
 import { nav } from '../lib/router';
+import { canPromptInstall, isInstalled, isIOS, promptInstall } from '../lib/install';
+import { shareOrCopy, appShareUrl } from '../lib/share';
 
 export default function Menu() {
   const routines = listRoutines();
+  const [shared, setShared] = createSignal(false);
+  const [installState, setInstallState] = createSignal<'idle' | 'done'>('idle');
+  async function share() {
+    const r = await shareOrCopy('Self Coach', 'Coach-crafted routines — free, no account', appShareUrl());
+    if (r === 'copied') { setShared(true); setTimeout(() => setShared(false), 2500); }
+  }
   return (
     <div>
       <h1 class="large-title">Self Coach</h1>
@@ -34,6 +42,21 @@ export default function Menu() {
         </div>
         <div class="chevron">›</div>
       </div>
+      <Show when={!isInstalled() && (canPromptInstall() || isIOS())}>
+        <div class="card">
+          <div class="headline">Install Self Coach</div>
+          <Show when={canPromptInstall()}>
+            <p class="caption">One tap — works offline, opens like a native app.</p>
+            <button class="btn" onClick={async () => { if (await promptInstall()) setInstallState('done'); }}>
+              {installState() === 'done' ? 'Installed ✓' : 'Install app'}
+            </button>
+          </Show>
+          <Show when={!canPromptInstall() && isIOS()}>
+            <p class="install-note">Tap <b>Share</b> (the square with an arrow) then <b>Add to Home Screen</b> — works offline, opens like a native app.</p>
+          </Show>
+        </div>
+      </Show>
+      <button class="btn ghost" onClick={share}>{shared() ? 'Link copied ✓' : 'Share Self Coach'}</button>
       <p class="footer caption">Self Coach · Apache-2.0 · routines are descriptor-driven content packs</p>
     </div>
   );
